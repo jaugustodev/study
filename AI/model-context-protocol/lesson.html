@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP (Model Context Protocol)</title>
+<script type="application/json" id="lesson-meta">{"title":"MCP (Model Context Protocol)","title_pt":"MCP (Model Context Protocol)","area":"AI","order":4,"status":"new","updated":"2026-11-29"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+
+<h1>MCP (Model Context Protocol)</h1>
+<p class="promise">Depois desta lição você consegue explicar que problema o MCP resolve, quem conversa com quem (host, client, server), que mensagens trafegam e como escrever um MCP server em Node.</p>
+
+<div class="map">
+  <svg viewBox="0 0 640 150" role="img" aria-label="Host com um client por server">
+    <g font-family="Onest,sans-serif" font-size="14" text-anchor="middle">
+      <rect x="10" y="10" width="250" height="130" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="135" y="32" fill="#263444" font-weight="600">Host (Claude Code, VS Code)</text>
+      <rect x="40" y="48" width="190" height="34" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="135" y="70" fill="#5A4BD1">MCP client 1</text>
+      <rect x="40" y="94" width="190" height="34" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="135" y="116" fill="#5A4BD1">MCP client 2</text>
+      <rect x="400" y="48" width="230" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="515" y="70" fill="#263444">MCP server: filesystem (stdio)</text>
+      <rect x="400" y="94" width="230" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="515" y="116" fill="#263444">MCP server: Sentry (HTTP)</text>
+      <text x="315" y="60" fill="#677A8E" font-size="12">JSON-RPC</text>
+    </g>
+    <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M230 65H400"/><path d="M230 111H400"/></g>
+  </svg>
+</div>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Três apps de IA, três sistemas</h3>
+  <p>Seu time usa três aplicações de IA: <b>Claude Code</b>, <b>VS Code com um assistente</b> e um <b>chat interno</b>. Vocês querem que todas consigam fazer três coisas: ler arquivos do repositório, consultar o banco <b>Postgres</b> e abrir os erros do <b>Sentry</b>.</p>
+  <p>O modelo de linguagem sozinho não faz nada disso. Ele só gera texto. Alguém precisa ligar cada aplicação a cada sistema.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Uma integração por par</h3>
+  <p>Sem um padrão, cada aplicação escreve o próprio conector para cada sistema: Claude Code ↔ Postgres, VS Code ↔ Postgres, chat ↔ Postgres, e assim por diante. São <b>3 × 3 = 9 integrações</b>, cada uma com seu formato de entrada, sua autenticação e seu jeito de descrever "o que eu sei fazer".</p>
+  <p>Agora entra um quarto sistema, o Jira: mais <b>3 conectores</b>. Entra uma quarta aplicação: mais <b>4</b>. O Sentry muda a API: <b>3 conectores</b> para consertar, em três códigos diferentes.</p>
+  <div class="fig">
+    <svg viewBox="0 0 640 170" role="img" aria-label="Antes: 9 conexões cruzadas. Depois: todos falam um protocolo">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <text x="150" y="16" fill="#B83A31" font-weight="600">Sem padrão: 9 conectores</text>
+        <rect x="10" y="30" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="55" y="49" fill="#263444">Claude Code</text>
+        <rect x="10" y="75" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="55" y="94" fill="#263444">VS Code</text>
+        <rect x="10" y="120" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="55" y="139" fill="#263444">Chat</text>
+        <rect x="200" y="30" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="245" y="49" fill="#263444">Arquivos</text>
+        <rect x="200" y="75" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="245" y="94" fill="#263444">Postgres</text>
+        <rect x="200" y="120" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="245" y="139" fill="#263444">Sentry</text>
+        <text x="480" y="16" fill="#2F8A5B" font-weight="600">Com MCP: cada lado implementa 1 vez</text>
+        <rect x="340" y="30" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="385" y="49" fill="#263444">Claude Code</text>
+        <rect x="340" y="75" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="385" y="94" fill="#263444">VS Code</text>
+        <rect x="340" y="120" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="385" y="139" fill="#263444">Chat</text>
+        <rect x="455" y="30" width="40" height="118" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="475" y="94" fill="#5A4BD1" font-weight="600">MCP</text>
+        <rect x="530" y="30" width="100" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="580" y="49" fill="#263444">server arquivos</text>
+        <rect x="530" y="75" width="100" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="580" y="94" fill="#263444">server Postgres</text>
+        <rect x="530" y="120" width="100" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="580" y="139" fill="#263444">server Sentry</text>
+      </g>
+      <g stroke="#B83A31" stroke-width="1" fill="none">
+        <path d="M100 44H200"/><path d="M100 44L200 89"/><path d="M100 44L200 134"/>
+        <path d="M100 89L200 44"/><path d="M100 89H200"/><path d="M100 89L200 134"/>
+        <path d="M100 134L200 44"/><path d="M100 134L200 89"/><path d="M100 134H200"/>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none">
+        <path d="M430 44H455"/><path d="M430 89H455"/><path d="M430 134H455"/>
+        <path d="M495 44H530"/><path d="M495 89H530"/><path d="M495 134H530"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>Falta um <b>contrato comum</b> entre "quem usa a ferramenta" (a aplicação de IA) e "quem oferece a ferramenta" (o sistema). Sem contrato, cada lado precisa conhecer os detalhes do outro, e o número de integrações cresce com a <b>multiplicação</b> de aplicações por sistemas. Com contrato, cresce com a <b>soma</b>: cada aplicação implementa o lado cliente uma vez, cada sistema implementa o lado servidor uma vez. No cenário: 3 + 3 = 6 implementações em vez de 9, e a diferença aumenta a cada sistema novo.</p>
+  <p>É o mesmo motivo de existir USB-C: o notebook não precisa de um conector diferente para cada fabricante de periférico.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>Model Context Protocol (MCP)</b> é um padrão aberto para conectar aplicações de IA a sistemas externos. A aplicação (<b>host</b>) cria um <b>MCP client</b> para cada <b>MCP server</b>, e os dois conversam em JSON-RPC 2.0.</div>
+  <p>Foi criado na Anthropic por David Soria Parra e Justin Spahr-Summers e aberto em 25 de novembro de 2024. A documentação oficial usa exatamente a analogia: "um USB-C para aplicações de IA".</p>
+  <h3>Os três participantes</h3>
+  <ul>
+    <li><b>Host:</b> a aplicação de IA que coordena tudo (Claude Code, Claude Desktop, VS Code).</li>
+    <li><b>Client:</b> um componente dentro do host que mantém <b>uma</b> conexão com <b>um</b> server. Se o VS Code usa o server do Sentry e o de arquivos, ele cria dois clients.</li>
+    <li><b>Server:</b> o programa que oferece contexto e ações (ler arquivo, consultar banco, buscar erro). Pode rodar na sua máquina ou ser remoto.</li>
+  </ul>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>Camada de dados: o que o server oferece</h3>
+  <p>Remove o problema do "cada um descreve suas capacidades de um jeito". Todo server expõe as mesmas três <b>primitivas</b>, sempre com um método de listar e um de usar:</p>
+  <ul>
+    <li><b>Tools</b> (ações que o modelo pode executar): <code>tools/list</code> e <code>tools/call</code>.</li>
+    <li><b>Resources</b> (dados de contexto, como um arquivo ou um schema de tabela): <code>resources/list</code> e <code>resources/read</code>.</li>
+    <li><b>Prompts</b> (templates reutilizáveis de interação): <code>prompts/list</code> e <code>prompts/get</code>.</li>
+  </ul>
+  <p>Do lado do client existe a <b>elicitation</b> (<code>elicitation/create</code>): o server pede uma informação a mais ao usuário. Na versão 2026-07-28 da especificação, <b>roots</b>, <b>sampling</b> e o logging do protocolo foram marcados como deprecated.</p>
+  <p>A conversa típica, na versão atual (stateless: cada requisição leva a versão e as capacidades no <code>_meta</code>):</p>
+  <div class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Sequência discover, tools/list, tools/call">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <rect x="40" y="8" width="140" height="30" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="110" y="28" fill="#5A4BD1" font-weight="600">MCP client</text>
+        <rect x="460" y="8" width="140" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="530" y="28" fill="#263444" font-weight="600">MCP server</text>
+        <text x="320" y="62" fill="#263444">server/discover</text>
+        <text x="320" y="92" fill="#5B4630">versões suportadas + capabilities</text>
+        <text x="320" y="122" fill="#263444">tools/list</text>
+        <text x="320" y="152" fill="#5B4630">weather_current, calculator_arithmetic</text>
+        <text x="320" y="182" fill="#263444">tools/call weather_current {location}</text>
+        <text x="320" y="212" fill="#5B4630">content: "68°F, partly cloudy"</text>
+      </g>
+      <g stroke="#CBD3DB" stroke-dasharray="3 3"><path d="M110 38V225"/><path d="M530 38V225"/></g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M110 68H530"/><path d="M110 128H530"/><path d="M110 188H530"/></g>
+      <g stroke="#C9A96E" stroke-width="1.5" fill="none"><path d="M530 98H110"/><path d="M530 158H110"/><path d="M530 218H110"/></g>
+      <g fill="#3767A8"><path d="M530 68l-7-4v8z"/><path d="M530 128l-7-4v8z"/><path d="M530 188l-7-4v8z"/></g>
+      <g fill="#C9A96E"><path d="M110 98l7-4v8z"/><path d="M110 158l7-4v8z"/><path d="M110 218l7-4v8z"/></g>
+    </svg>
+  </div>
+  <p>A chamada de uma tool, como mensagem JSON-RPC (exemplo da documentação, com o <code>_meta</code> resumido):</p>
+<pre>{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "weather_current",
+    "arguments": { "location": "San Francisco", "units": "imperial" },
+    "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28", ... }
+  }
+}</pre>
+  <p>Quem decide chamar a tool é o <b>modelo</b>: o host mostra a lista de tools (nome, descrição, <code>inputSchema</code>) ao LLM, o LLM escolhe uma e o client manda o <code>tools/call</code>. Por isso a <code>description</code> de cada tool importa tanto: é o que o modelo lê para decidir.</p>
+
+  <h3>Notificações: quando a lista muda</h3>
+  <p>Remove o problema de o client ficar com uma lista velha. O client assina com <code>subscriptions/listen</code>; quando o server ganha ou perde uma tool, envia <code>notifications/tools/list_changed</code> (sem <code>id</code>, sem resposta), e o client chama <code>tools/list</code> de novo.</p>
+
+  <h3>Camada de transporte: por onde as mensagens passam</h3>
+  <p>A mesma mensagem JSON-RPC serve para os dois transportes, então trocar um pelo outro não muda o protocolo:</p>
+  <ul>
+    <li><b>stdio:</b> o host sobe o server como processo local e conversa pela entrada e saída padrão. Normalmente atende um único client.</li>
+    <li><b>Streamable HTTP:</b> server remoto; client manda HTTP POST, server pode responder em streaming com Server-Sent Events. Atende muitos clients. Autenticação por bearer token, API key ou headers; a recomendação é OAuth.</li>
+  </ul>
+
+  <h3>Um MCP server em Node (TypeScript)</h3>
+  <p>O SDK oficial de TypeScript (v2, que implementa a spec 2026-07-28) só distribui ES modules, por isso o <code>type=module</code>. O <code>tsx</code> roda o TypeScript direto, sem build:</p>
+<pre>npm init -y
+npm pkg set type=module
+npm install @modelcontextprotocol/server zod tsx</pre>
+<pre>import { McpServer } from '@modelcontextprotocol/server';
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
+import * as z from 'zod/v4';
+
+const server = new McpServer({ name: 'greeting-server', version: '1.0.0' });
+
+server.registerTool(
+    'greet',
+    {
+        description: 'Greet someone by name',
+        inputSchema: z.object({ name: z.string() })
+    },
+    async ({ name }) =&gt; ({
+        content: [{ type: 'text', text: `Hello, ${name}!` }]
+    })
+);
+
+async function main() {
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+    console.error('greeting-server running on stdio');
+}
+
+main();</pre>
+  <p><code>registerTool</code> recebe três coisas: o nome da tool, a <code>description</code> (o texto que o modelo lê para decidir quando chamar) com o <code>inputSchema</code> em Zod (vira o JSON Schema que aparece no <code>tools/list</code>), e o handler que devolve o <code>content</code> do resultado. Rode com <code>npx tsx src/index.ts</code>; para testar sem host, use <code>npx @modelcontextprotocol/inspector npx tsx src/index.ts</code>.</p>
+  <p>Repare no log com <code>console.error</code>, que vai para <b>stderr</b>: no transporte stdio, a saída padrão é o canal das mensagens JSON-RPC. Um <code>console.log</code> solto ali mistura texto qualquer no meio do protocolo e o client não consegue ler.</p>
+  <p>Para expor por HTTP, o SDK tem o pacote <code>@modelcontextprotocol/node</code> (transporte Streamable HTTP para o <code>http</code> do Node) e middlewares para Express, Fastify e Hono; a definição das tools continua a mesma.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>MCP</dt><dd>Padrão aberto para conectar aplicações de IA a sistemas externos. <span class="avoid">Evite: "plugin da Anthropic" (é aberto e usado por vários hosts).</span></dd>
+    <dt>Host</dt><dd>A aplicação de IA que gerencia um ou mais clients. <span class="avoid">Evite: chamar o host de "client".</span></dd>
+    <dt>MCP client</dt><dd>Componente dentro do host com uma conexão dedicada a um server. <span class="avoid">Evite: "o usuário".</span></dd>
+    <dt>MCP server</dt><dd>Programa que expõe tools, resources e prompts. <span class="avoid">Evite: "servidor web" (pode ser só um processo local via stdio).</span></dd>
+    <dt>Tool</dt><dd>Função executável que o modelo pode chamar (<code>tools/call</code>). <span class="avoid">Evite: "endpoint".</span></dd>
+    <dt>Resource</dt><dd>Dado de contexto lido pela aplicação (<code>resources/read</code>). <span class="avoid">Evite: confundir com tool (resource só fornece dado).</span></dd>
+    <dt>Prompt</dt><dd>Template reutilizável de interação (<code>prompts/get</code>).</dd>
+    <dt>Elicitation</dt><dd>O server pede uma informação extra ao usuário via client.</dd>
+    <dt>JSON-RPC 2.0</dt><dd>Formato das mensagens: requisição com <code>id</code> e <code>method</code>, resposta com o mesmo <code>id</code>, notificação sem <code>id</code>.</dd>
+    <dt>stdio</dt><dd>Transporte local pela entrada/saída padrão de um processo.</dd>
+    <dt>Streamable HTTP</dt><dd>Transporte remoto: HTTP POST do client, streaming opcional via SSE.</dd>
+    <dt>Capabilities</dt><dd>O que cada lado declara suportar (ex.: <code>"tools": {"listChanged": true}</code>).</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">O Claude Code está configurado com quatro MCP servers: GitHub, Postgres, Sentry e arquivos. Quantos MCP clients ele cria?</p>
+    <button class="opt" data-i="0">1, um client para tudo</button>
+    <button class="opt" data-i="1">2, um para servers locais e um para remotos</button>
+    <button class="opt" data-i="2">4, um por server</button>
+    <div class="why">O host cria um client para cada server, e cada client tem uma conexão dedicada.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">Você escreve em Node um server que lê arquivos de log da sua máquina, usado só pelo seu Claude Code. Qual transporte faz mais sentido?</p>
+    <button class="opt" data-i="0">stdio</button>
+    <button class="opt" data-i="1">Streamable HTTP com OAuth</button>
+    <button class="opt" data-i="2">WebSocket</button>
+    <div class="why">Processo local, um único client: stdio. HTTP faz sentido para server remoto atendendo vários clients. WebSocket não é um dos transportes descritos.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">Seu server em stdio funciona no teste, mas no Claude Code a conexão quebra logo depois que você adicionou <code>console.log("starting...")</code>. Por quê?</p>
+    <button class="opt" data-i="0">O Claude Code não aceita servers em Node</button>
+    <button class="opt" data-i="1">A saída padrão é o canal do JSON-RPC; o texto solto corrompe as mensagens</button>
+    <button class="opt" data-i="2">Falta chamar <code>tools/list</code> antes</button>
+    <div class="why">No stdio, stdout carrega o protocolo. Log precisa ir para stderr, com <code>console.error</code>, como o exemplo faz.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q4">
+    <p class="t">O server ganha uma tool nova enquanto o host está aberto. Como o client fica sabendo?</p>
+    <button class="opt" data-i="0">O client só descobre reiniciando o host</button>
+    <button class="opt" data-i="1">O server manda um <code>tools/call</code> para o client</button>
+    <button class="opt" data-i="2">O server envia <code>notifications/tools/list_changed</code> e o client chama <code>tools/list</code> de novo</button>
+    <div class="why">Com a assinatura feita via <code>subscriptions/listen</code> e a capability <code>listChanged</code>, o server notifica (sem resposta esperada) e o client atualiza a lista.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP: Architecture overview</a> <span class="next">próxima leitura</span></li>
+    <li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">MCP: What is the Model Context Protocol?</a></li>
+    <li><a href="https://www.anthropic.com/news/model-context-protocol">Anthropic: Introducing the Model Context Protocol (2024-11-25)</a></li>
+    <li><a href="https://github.com/modelcontextprotocol/typescript-sdk">TypeScript SDK (README e "Build your first server")</a></li>
+  </ul>
+</section>
+
+</div>
+
+<div data-lang="en" hidden>
+
+<h1>MCP (Model Context Protocol)</h1>
+<p class="promise">After this lesson you can explain what problem MCP solves, who talks to whom (host, client, server), which messages flow, and how to write an MCP server in Node.</p>
+
+<div class="map">
+  <svg viewBox="0 0 640 150" role="img" aria-label="Host with one client per server">
+    <g font-family="Onest,sans-serif" font-size="14" text-anchor="middle">
+      <rect x="10" y="10" width="250" height="130" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="135" y="32" fill="#263444" font-weight="600">Host (Claude Code, VS Code)</text>
+      <rect x="40" y="48" width="190" height="34" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="135" y="70" fill="#5A4BD1">MCP client 1</text>
+      <rect x="40" y="94" width="190" height="34" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="135" y="116" fill="#5A4BD1">MCP client 2</text>
+      <rect x="400" y="48" width="230" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="515" y="70" fill="#263444">MCP server: filesystem (stdio)</text>
+      <rect x="400" y="94" width="230" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="515" y="116" fill="#263444">MCP server: Sentry (HTTP)</text>
+      <text x="315" y="60" fill="#677A8E" font-size="12">JSON-RPC</text>
+    </g>
+    <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M230 65H400"/><path d="M230 111H400"/></g>
+  </svg>
+</div>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>Three AI apps, three systems</h3>
+  <p>Your team uses three AI applications: <b>Claude Code</b>, <b>VS Code with an assistant</b> and an <b>internal chat</b>. You want all of them to do three things: read files in the repo, query the <b>Postgres</b> database and open errors in <b>Sentry</b>.</p>
+  <p>The language model alone can do none of this. It only generates text. Someone has to connect each application to each system.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>One integration per pair</h3>
+  <p>Without a standard, each application writes its own connector for each system: Claude Code ↔ Postgres, VS Code ↔ Postgres, chat ↔ Postgres, and so on. That is <b>3 × 3 = 9 integrations</b>, each with its own input format, its own auth and its own way of describing "what I can do".</p>
+  <p>Now a fourth system arrives, Jira: <b>3 more connectors</b>. A fourth application arrives: <b>4 more</b>. Sentry changes its API: <b>3 connectors</b> to fix, in three different codebases.</p>
+  <div class="fig">
+    <svg viewBox="0 0 640 170" role="img" aria-label="Before: 9 crossing connections. After: everyone speaks one protocol">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <text x="150" y="16" fill="#B83A31" font-weight="600">No standard: 9 connectors</text>
+        <rect x="10" y="30" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="55" y="49" fill="#263444">Claude Code</text>
+        <rect x="10" y="75" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="55" y="94" fill="#263444">VS Code</text>
+        <rect x="10" y="120" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="55" y="139" fill="#263444">Chat</text>
+        <rect x="200" y="30" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="245" y="49" fill="#263444">Files</text>
+        <rect x="200" y="75" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="245" y="94" fill="#263444">Postgres</text>
+        <rect x="200" y="120" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="245" y="139" fill="#263444">Sentry</text>
+        <text x="480" y="16" fill="#2F8A5B" font-weight="600">With MCP: each side implements once</text>
+        <rect x="340" y="30" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="385" y="49" fill="#263444">Claude Code</text>
+        <rect x="340" y="75" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="385" y="94" fill="#263444">VS Code</text>
+        <rect x="340" y="120" width="90" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="385" y="139" fill="#263444">Chat</text>
+        <rect x="455" y="30" width="40" height="118" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="475" y="94" fill="#5A4BD1" font-weight="600">MCP</text>
+        <rect x="530" y="30" width="100" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="580" y="49" fill="#263444">files server</text>
+        <rect x="530" y="75" width="100" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="580" y="94" fill="#263444">Postgres server</text>
+        <rect x="530" y="120" width="100" height="28" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="580" y="139" fill="#263444">Sentry server</text>
+      </g>
+      <g stroke="#B83A31" stroke-width="1" fill="none">
+        <path d="M100 44H200"/><path d="M100 44L200 89"/><path d="M100 44L200 134"/>
+        <path d="M100 89L200 44"/><path d="M100 89H200"/><path d="M100 89L200 134"/>
+        <path d="M100 134L200 44"/><path d="M100 134L200 89"/><path d="M100 134H200"/>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none">
+        <path d="M430 44H455"/><path d="M430 89H455"/><path d="M430 134H455"/>
+        <path d="M495 44H530"/><path d="M495 89H530"/><path d="M495 134H530"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p>There is no <b>shared contract</b> between "who uses the tool" (the AI application) and "who offers the tool" (the system). Without a contract, each side must know the other's details, and the number of integrations grows with the <b>product</b> of apps and systems. With a contract, it grows with the <b>sum</b>: each app implements the client side once, each system implements the server side once. In the scenario: 3 + 3 = 6 implementations instead of 9, and the gap widens with every new system.</p>
+  <p>It is the same reason USB-C exists: the laptop does not need a different port for every peripheral vendor.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>Model Context Protocol (MCP)</b> is an open standard for connecting AI applications to external systems. The application (<b>host</b>) creates one <b>MCP client</b> per <b>MCP server</b>, and the two talk JSON-RPC 2.0.</div>
+  <p>It was created at Anthropic by David Soria Parra and Justin Spahr-Summers and open-sourced on November 25, 2024. The official docs use exactly this analogy: "a USB-C port for AI applications".</p>
+  <h3>The three participants</h3>
+  <ul>
+    <li><b>Host:</b> the AI application that coordinates everything (Claude Code, Claude Desktop, VS Code).</li>
+    <li><b>Client:</b> a component inside the host that keeps <b>one</b> connection to <b>one</b> server. If VS Code uses the Sentry server and the filesystem server, it creates two clients.</li>
+    <li><b>Server:</b> the program that provides context and actions (read a file, query a database, fetch an error). It can run on your machine or remotely.</li>
+  </ul>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>Data layer: what the server offers</h3>
+  <p>Removes the "everyone describes their capabilities differently" problem. Every server exposes the same three <b>primitives</b>, each with a list method and a use method:</p>
+  <ul>
+    <li><b>Tools</b> (actions the model can execute): <code>tools/list</code> and <code>tools/call</code>.</li>
+    <li><b>Resources</b> (context data, such as a file or a table schema): <code>resources/list</code> and <code>resources/read</code>.</li>
+    <li><b>Prompts</b> (reusable interaction templates): <code>prompts/list</code> and <code>prompts/get</code>.</li>
+  </ul>
+  <p>On the client side there is <b>elicitation</b> (<code>elicitation/create</code>): the server asks the user for more information. In spec version 2026-07-28, <b>roots</b>, <b>sampling</b> and protocol logging were marked deprecated.</p>
+  <p>A typical conversation in the current version (stateless: every request carries the version and capabilities in <code>_meta</code>):</p>
+  <div class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Sequence discover, tools/list, tools/call">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <rect x="40" y="8" width="140" height="30" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="110" y="28" fill="#5A4BD1" font-weight="600">MCP client</text>
+        <rect x="460" y="8" width="140" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="530" y="28" fill="#263444" font-weight="600">MCP server</text>
+        <text x="320" y="62" fill="#263444">server/discover</text>
+        <text x="320" y="92" fill="#5B4630">supported versions + capabilities</text>
+        <text x="320" y="122" fill="#263444">tools/list</text>
+        <text x="320" y="152" fill="#5B4630">weather_current, calculator_arithmetic</text>
+        <text x="320" y="182" fill="#263444">tools/call weather_current {location}</text>
+        <text x="320" y="212" fill="#5B4630">content: "68°F, partly cloudy"</text>
+      </g>
+      <g stroke="#CBD3DB" stroke-dasharray="3 3"><path d="M110 38V225"/><path d="M530 38V225"/></g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M110 68H530"/><path d="M110 128H530"/><path d="M110 188H530"/></g>
+      <g stroke="#C9A96E" stroke-width="1.5" fill="none"><path d="M530 98H110"/><path d="M530 158H110"/><path d="M530 218H110"/></g>
+      <g fill="#3767A8"><path d="M530 68l-7-4v8z"/><path d="M530 128l-7-4v8z"/><path d="M530 188l-7-4v8z"/></g>
+      <g fill="#C9A96E"><path d="M110 98l7-4v8z"/><path d="M110 158l7-4v8z"/><path d="M110 218l7-4v8z"/></g>
+    </svg>
+  </div>
+  <p>A tool call as a JSON-RPC message (example from the docs, <code>_meta</code> shortened):</p>
+<pre>{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "weather_current",
+    "arguments": { "location": "San Francisco", "units": "imperial" },
+    "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28", ... }
+  }
+}</pre>
+  <p>The <b>model</b> decides to call the tool: the host shows the tool list (name, description, <code>inputSchema</code>) to the LLM, the LLM picks one, and the client sends <code>tools/call</code>. That is why each tool's <code>description</code> matters so much: it is what the model reads to decide.</p>
+
+  <h3>Notifications: when the list changes</h3>
+  <p>Removes the stale-list problem. The client subscribes with <code>subscriptions/listen</code>; when the server gains or loses a tool, it sends <code>notifications/tools/list_changed</code> (no <code>id</code>, no response), and the client calls <code>tools/list</code> again.</p>
+
+  <h3>Transport layer: how messages travel</h3>
+  <p>The same JSON-RPC message works on both transports, so swapping one for the other does not change the protocol:</p>
+  <ul>
+    <li><b>stdio:</b> the host starts the server as a local process and talks over standard input and output. Usually serves a single client.</li>
+    <li><b>Streamable HTTP:</b> remote server; the client sends HTTP POST, the server may stream back with Server-Sent Events. Serves many clients. Auth via bearer token, API key or headers; OAuth is recommended.</li>
+  </ul>
+
+  <h3>An MCP server in Node (TypeScript)</h3>
+  <p>The official TypeScript SDK (v2, implementing the 2026-07-28 spec) ships ES modules only, hence <code>type=module</code>. <code>tsx</code> runs TypeScript directly, no build step:</p>
+<pre>npm init -y
+npm pkg set type=module
+npm install @modelcontextprotocol/server zod tsx</pre>
+<pre>import { McpServer } from '@modelcontextprotocol/server';
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
+import * as z from 'zod/v4';
+
+const server = new McpServer({ name: 'greeting-server', version: '1.0.0' });
+
+server.registerTool(
+    'greet',
+    {
+        description: 'Greet someone by name',
+        inputSchema: z.object({ name: z.string() })
+    },
+    async ({ name }) =&gt; ({
+        content: [{ type: 'text', text: `Hello, ${name}!` }]
+    })
+);
+
+async function main() {
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+    console.error('greeting-server running on stdio');
+}
+
+main();</pre>
+  <p><code>registerTool</code> takes three things: the tool name, the <code>description</code> (the text the model reads to decide when to call it) with the Zod <code>inputSchema</code> (it becomes the JSON Schema shown in <code>tools/list</code>), and the handler that returns the result <code>content</code>. Run it with <code>npx tsx src/index.ts</code>; to test without a host, use <code>npx @modelcontextprotocol/inspector npx tsx src/index.ts</code>.</p>
+  <p>Notice the log uses <code>console.error</code>, which goes to <b>stderr</b>: on the stdio transport, standard output is the JSON-RPC channel. A stray <code>console.log</code> there mixes random text into the protocol and the client cannot parse it.</p>
+  <p>To expose it over HTTP, the SDK has the <code>@modelcontextprotocol/node</code> package (Streamable HTTP transport for Node's <code>http</code>) and middleware for Express, Fastify and Hono; the tool definitions stay the same.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>MCP</dt><dd>Open standard for connecting AI applications to external systems. <span class="avoid">Avoid: "an Anthropic plugin" (it is open and used by many hosts).</span></dd>
+    <dt>Host</dt><dd>The AI application that manages one or more clients. <span class="avoid">Avoid: calling the host "the client".</span></dd>
+    <dt>MCP client</dt><dd>Component inside the host with a dedicated connection to one server. <span class="avoid">Avoid: "the user".</span></dd>
+    <dt>MCP server</dt><dd>Program that exposes tools, resources and prompts. <span class="avoid">Avoid: "web server" (it can be just a local process over stdio).</span></dd>
+    <dt>Tool</dt><dd>Executable function the model can call (<code>tools/call</code>). <span class="avoid">Avoid: "endpoint".</span></dd>
+    <dt>Resource</dt><dd>Context data read by the application (<code>resources/read</code>). <span class="avoid">Avoid: mixing it up with a tool (a resource only provides data).</span></dd>
+    <dt>Prompt</dt><dd>Reusable interaction template (<code>prompts/get</code>).</dd>
+    <dt>Elicitation</dt><dd>The server asks the user for extra information through the client.</dd>
+    <dt>JSON-RPC 2.0</dt><dd>Message format: request with <code>id</code> and <code>method</code>, response with the same <code>id</code>, notification without <code>id</code>.</dd>
+    <dt>stdio</dt><dd>Local transport over a process's standard input/output.</dd>
+    <dt>Streamable HTTP</dt><dd>Remote transport: HTTP POST from the client, optional streaming via SSE.</dd>
+    <dt>Capabilities</dt><dd>What each side declares it supports (e.g. <code>"tools": {"listChanged": true}</code>).</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check-en">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">Claude Code is configured with four MCP servers: GitHub, Postgres, Sentry and filesystem. How many MCP clients does it create?</p>
+    <button class="opt" data-i="0">1, one client for everything</button>
+    <button class="opt" data-i="1">2, one for local servers and one for remote</button>
+    <button class="opt" data-i="2">4, one per server</button>
+    <div class="why">The host creates one client for each server, and each client has a dedicated connection.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">You write a Node server that reads log files on your machine, used only by your Claude Code. Which transport fits best?</p>
+    <button class="opt" data-i="0">stdio</button>
+    <button class="opt" data-i="1">Streamable HTTP with OAuth</button>
+    <button class="opt" data-i="2">WebSocket</button>
+    <div class="why">Local process, single client: stdio. HTTP fits a remote server serving many clients. WebSocket is not one of the described transports.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">Your stdio server works in a test, but in Claude Code the connection breaks right after you added <code>console.log("starting...")</code>. Why?</p>
+    <button class="opt" data-i="0">Claude Code does not accept Node servers</button>
+    <button class="opt" data-i="1">Standard output is the JSON-RPC channel; the stray text corrupts the messages</button>
+    <button class="opt" data-i="2">You must call <code>tools/list</code> first</button>
+    <div class="why">On stdio, stdout carries the protocol. Logs must go to stderr, with <code>console.error</code>, as the example does.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q4">
+    <p class="t">The server gains a new tool while the host is open. How does the client find out?</p>
+    <button class="opt" data-i="0">Only by restarting the host</button>
+    <button class="opt" data-i="1">The server sends a <code>tools/call</code> to the client</button>
+    <button class="opt" data-i="2">The server sends <code>notifications/tools/list_changed</code> and the client calls <code>tools/list</code> again</button>
+    <div class="why">With a subscription via <code>subscriptions/listen</code> and the <code>listChanged</code> capability, the server notifies (no response expected) and the client refreshes the list.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP: Architecture overview</a> <span class="next">read next</span></li>
+    <li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">MCP: What is the Model Context Protocol?</a></li>
+    <li><a href="https://www.anthropic.com/news/model-context-protocol">Anthropic: Introducing the Model Context Protocol (2024-11-25)</a></li>
+    <li><a href="https://github.com/modelcontextprotocol/typescript-sdk">TypeScript SDK (README e "Build your first server")</a></li>
+  </ul>
+</section>
+
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

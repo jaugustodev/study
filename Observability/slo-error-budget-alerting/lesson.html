@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SLI, SLO, SLA, error budget and burn-rate alerting</title>
+<script type="application/json" id="lesson-meta">{"title":"SLI, SLO, SLA, error budget and burn-rate alerting","title_pt":"SLI, SLO, SLA, error budget e alertas por burn rate","area":"Observability","group":"5. Reliability and alerting","group_pt":"5. Confiabilidade e alertas","order":8,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>SLI, SLO, SLA, error budget e alertas por burn rate</h1>
+<p class="promise">No fim você define um SLI e um SLO para uma API, calcula o error budget em minutos e em requisições, e explica por que alertas multiwindow por burn rate (14,4 em 1 h) são melhores que "erro &gt; 1% por 5 minutos".</p>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Alertas que ninguém respeita</h3>
+  <p>A <code>orders-api</code> atende 10 milhões de requisições por mês. Os alertas são: "CPU &gt; 85%", "taxa de erro &gt; 1% por 5 minutos" e "latência média &gt; 500 ms". O produto quer lançar features toda semana; a engenharia quer congelar deploys "porque está instável". Ninguém sabe dizer se o serviço está bom ou ruim.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <ul>
+    <li><b>Pager às 3h por nada.</b> Um pico de 2% de erro por 6 minutos dispara o alerta. Pela conta do mês, isso gastou quase nada da tolerância. O plantonista acorda, olha, volta a dormir. Depois de semanas, ignora alertas.</li>
+    <li><b>Queima lenta passa batido.</b> Uma regressão deixa 0,5% de erro constante por 10 dias. Nunca passa de 1%, então nunca alerta. Mas em 10 dias (~3,3 milhões de requisições) cerca de 16.700 pedidos falharam.</li>
+    <li><b>CPU alta não é problema do usuário.</b> CPU em 90% com latência ótima acorda alguém sem motivo.</li>
+    <li><b>Briga sem critério.</b> "Está estável?" não tem resposta objetiva, então a decisão de congelar deploys é política.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>Os alertas medem <b>causas</b> (CPU) e <b>limiares instantâneos</b>, não o que importa: <b>quanto da experiência do usuário está sendo perdida ao longo do tempo</b>. Falta um alvo explícito ("quão confiável precisamos ser?") e uma conta de quanta falha ainda é aceitável. O Google SRE book diz que 100% quase nunca é o alvo certo: o usuário não percebe a diferença entre 99,99% e 99,999%, e cada nove a mais custa muito mais.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>SLI</b> (indicator): uma medida quantitativa do serviço, idealmente do ponto de vista do usuário, como "proporção de requisições boas". <b>SLO</b> (objective): o alvo para o SLI numa janela ("99,9% em 30 dias"). <b>SLA</b> (agreement): contrato com consequência (multa, crédito) se o SLO não for cumprido. <b>Error budget</b>: 100% − SLO, a falha que você pode gastar.</div>
+  <p>Teste do SRE book para SLA: "o que acontece se não cumprir?". Se nada acontece formalmente, é SLO. SLO interno costuma ser mais apertado que o SLA, como margem de segurança.</p>
+  <h3>As contas do error budget</h3>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">SLO</th><th align="left" style="padding:6px">Budget</th><th align="left" style="padding:6px">Em 30 dias (tempo)</th><th align="left" style="padding:6px">Em 10 M de requisições</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">99%</td><td style="padding:6px">1%</td><td style="padding:6px">7,2 h</td><td style="padding:6px">100.000 falhas</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">99,9%</td><td style="padding:6px">0,1%</td><td style="padding:6px">43,2 min</td><td style="padding:6px">10.000 falhas</td></tr>
+    <tr><td style="padding:6px">99,99%</td><td style="padding:6px">0,01%</td><td style="padding:6px">4,32 min</td><td style="padding:6px">1.000 falhas</td></tr>
+  </table>
+  <p>O Google mede disponibilidade por <b>taxa de sucesso de requisições</b>, não por tempo no ar, porque num sistema distribuído "estar no ar" é parcial.</p>
+  <h3>Burn rate</h3>
+  <p><b>Burn rate</b> é a velocidade com que você gasta o budget, relativa ao SLO. Burn rate 1 = o budget acaba exatamente no fim da janela. Com SLO de 99,9% em 30 dias:</p>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Burn rate</th><th align="left" style="padding:6px">Taxa de erro</th><th align="left" style="padding:6px">Budget acaba em</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">1</td><td style="padding:6px">0,1%</td><td style="padding:6px">30 dias</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">2</td><td style="padding:6px">0,2%</td><td style="padding:6px">15 dias</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">10</td><td style="padding:6px">1%</td><td style="padding:6px">3 dias</td></tr>
+    <tr><td style="padding:6px">1.000</td><td style="padding:6px">100%</td><td style="padding:6px">43 minutos</td></tr>
+  </table>
+  <p>Budget consumido = burn rate × janela do alerta ÷ período. Ex.: burn 14,4 por 1 h = 14,4 × 1 h ÷ 720 h = <b>2% do budget do mês</b>.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>1. Escolher SLIs do ponto de vista do usuário</h3>
+  <ul>
+    <li><b>Disponibilidade</b>: requisições com status &lt; 500 / requisições válidas.</li>
+    <li><b>Latência</b>: requisições com duração &lt; 300 ms / total (sai do bucket do histograma em 0,3 s).</li>
+  </ul>
+  <p>SLO: "99,9% das requisições bem-sucedidas em 30 dias" e "99% abaixo de 300 ms". O SRE book: não escolha o alvo pelo desempenho atual, tenha poucos SLOs, comece frouxo e aperte depois. Remove "ninguém sabe se está bom".</p>
+  <h3>2. Alertar no sintoma, não na causa</h3>
+  <p>Pager só para o que afeta o usuário e exige ação. O SRE book: todo page deve ser acionável; se a resposta é robótica, não deveria ser page. CPU vira dashboard ou ticket. Remove "CPU alta acorda alguém".</p>
+  <h3>3. Multiwindow, multi-burn-rate (recomendado pelo SRE Workbook)</h3>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Severidade</th><th align="left" style="padding:6px">Janela longa</th><th align="left" style="padding:6px">Janela curta</th><th align="left" style="padding:6px">Burn rate</th><th align="left" style="padding:6px">Budget gasto</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Page</td><td style="padding:6px">1 h</td><td style="padding:6px">5 min</td><td style="padding:6px">14,4</td><td style="padding:6px">2%</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Page</td><td style="padding:6px">6 h</td><td style="padding:6px">30 min</td><td style="padding:6px">6</td><td style="padding:6px">5%</td></tr>
+    <tr><td style="padding:6px">Ticket</td><td style="padding:6px">3 dias</td><td style="padding:6px">6 h</td><td style="padding:6px">1</td><td style="padding:6px">10%</td></tr>
+  </table>
+  <p>A janela longa garante que é <b>significativo</b> (gastou budget de verdade); a janela curta (1/12 da longa) garante que <b>ainda está acontecendo</b>, então o alerta para logo depois que o problema some. Os dois precisam estar acima do limite:</p>
+<pre># Page: burn rate &gt; 14,4 na janela de 1 h E na de 5 min (SLO 99,9% → budget 0,001)
+(
+  sum(rate(http_requests_total{code=~"5.."}[1h])) / sum(rate(http_requests_total[1h]))
+    &gt; (14.4 * 0.001)
+)
+and
+(
+  sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))
+    &gt; (14.4 * 0.001)
+)</pre>
+  <ul>
+    <li>Pico de 2% por 6 minutos: burn ~20 na janela de 5 min, mas na janela de 1 h a média fica ~2 (&lt; 14,4). <b>Não acorda ninguém.</b> Remove o pager por nada.</li>
+    <li>0,5% constante por 10 dias: burn 5. Não dispara page, mas dispara o <b>ticket</b> de 3 dias (burn &gt; 1). Remove a queima lenta que passava batido.</li>
+    <li>Queda total: burn 1.000; a janela de 1 h passa de 14,4 em menos de 1 minuto. Page rápido.</li>
+  </ul>
+  <h3>4. Política de error budget</h3>
+  <p>Enquanto há budget, deploy normal. Se o budget acaba, o time prioriza confiabilidade até ele voltar. Isso transforma "está estável?" em número. O SRE book diz que o budget alinha incentivos e o time de produto passa a se autorregular. Remove a briga sem critério.</p>
+  <div class="key"><b>Serviço de pouco tráfego:</b> com 10 requisições por hora, uma falha é 10% de erro (burn 100). O Workbook sugere tráfego sintético, agrupar serviços, ou janelas e SLOs diferentes.</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como falar na entrevista</h2>
+  <p>"How do you decide what to alert on?"</p>
+<pre>"I alert on symptoms that users feel, based on SLOs, not on causes like
+CPU. First I pick SLIs from the user's point of view, for example the ratio
+of successful requests and the ratio of requests under 300 ms. Then an SLO,
+like 99.9% over 30 days, which gives an error budget of 0.1%, about 43
+minutes or 10,000 failed requests out of 10 million.
+
+Then I alert on burn rate with multiple windows: page if we burn the budget
+14.4 times faster than allowed over the last hour and the last 5 minutes,
+which is 2% of the monthly budget; a ticket for slow burns over 3 days.
+Short spikes don't wake anyone up, slow regressions still get caught, and
+every page is actionable. CPU and memory stay on dashboards."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>SLI</dt><dd>Medida do serviço vista pelo usuário: eventos bons / eventos válidos.</dd>
+    <dt>SLO</dt><dd>Alvo para um SLI numa janela. <span class="avoid">Evite confundir com SLA.</span></dd>
+    <dt>SLA</dt><dd>Contrato com consequência financeira ou legal.</dd>
+    <dt>Error budget</dt><dd>100% − SLO: quanta falha é aceitável na janela.</dd>
+    <dt>Burn rate</dt><dd>Velocidade de consumo do budget; 1 = acaba no fim da janela.</dd>
+    <dt>Multiwindow alert</dt><dd>Alerta que exige janela longa e curta acima do limite.</dd>
+    <dt>Precision / recall</dt><dd>Proporção de alertas que eram reais / de problemas reais que alertaram.</dd>
+    <dt>Detection time / reset time</dt><dd>Tempo até alertar / tempo que o alerta continua após resolver.</dd>
+    <dt>Error budget policy</dt><dd>O que o time faz quando o budget acaba (ex.: congelar features).</dd>
+    <dt>Acionável</dt><dd>Um alerta que exige uma ação humana agora.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">SLO de 99,9% num mês com 2 milhões de requisições. Quantas falhas o budget permite?</p>
+    <button class="opt" data-i="0">200</button>
+    <button class="opt" data-i="1">2.000</button>
+    <button class="opt" data-i="2">20.000</button>
+    <div class="why">0,1% de 2.000.000 = 2.000.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">Um serviço com SLO 99,9% está com 0,3% de erro constante. Qual o burn rate e quando o budget de 30 dias acaba?</p>
+    <button class="opt" data-i="0">Burn 0,3; nunca acaba.</button>
+    <button class="opt" data-i="1">Burn 30; em 1 dia.</button>
+    <button class="opt" data-i="2">Burn 3; em 10 dias.</button>
+    <div class="why">0,3% ÷ 0,1% = 3. 30 dias ÷ 3 = 10 dias.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">Por que exigir também a janela curta (5 min) no alerta de 1 h?</p>
+    <button class="opt" data-i="0">Para o alerta parar logo depois que o problema some, em vez de ficar disparando por até 1 hora.</button>
+    <button class="opt" data-i="1">Para alertar mais vezes.</button>
+    <button class="opt" data-i="2">Porque o Prometheus não aceita janelas de 1 h sozinhas.</button>
+    <div class="why">A janela longa sozinha tem reset time ruim: continua acima do limite por até uma hora após a correção. A curta confirma que ainda está acontecendo.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook, cap. 5: Alerting on SLOs</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE Book, cap. 4: Service Level Objectives</a></li>
+    <li><a href="https://sre.google/sre-book/embracing-risk/">Google SRE Book, cap. 3: Embracing Risk (error budget)</a></li>
+    <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE Book, cap. 6: sintomas vs causas, regras de page</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>SLI, SLO, SLA, error budget and burn-rate alerting</h1>
+<p class="promise">By the end you can define an SLI and an SLO for an API, compute the error budget in minutes and in requests, and explain why multiwindow burn-rate alerts (14.4 over 1 h) beat "errors &gt; 1% for 5 minutes".</p>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>Alerts nobody respects</h3>
+  <p><code>orders-api</code> serves 10 million requests a month. The alerts are: "CPU &gt; 85%", "error rate &gt; 1% for 5 minutes" and "average latency &gt; 500 ms". Product wants to ship features every week; engineering wants to freeze deploys "because it's unstable". Nobody can say whether the service is good or bad.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <ul>
+    <li><b>Paged at 3 am for nothing.</b> A 2% error spike for 6 minutes fires the alert. By the monthly math, it spent almost none of the tolerance. The on-call wakes up, looks, goes back to sleep. After a few weeks, they ignore alerts.</li>
+    <li><b>Slow burns slip through.</b> A regression causes a constant 0.5% error rate for 10 days. It never crosses 1%, so it never alerts. But in 10 days (~3.3 million requests) about 16,700 orders failed.</li>
+    <li><b>High CPU isn't a user problem.</b> CPU at 90% with great latency wakes someone up for no reason.</li>
+    <li><b>Fights without criteria.</b> "Is it stable?" has no objective answer, so the decision to freeze deploys is political.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p>The alerts measure <b>causes</b> (CPU) and <b>instant thresholds</b>, not what matters: <b>how much of the user experience is being lost over time</b>. There's no explicit target ("how reliable do we need to be?") and no math for how much failure is still acceptable. The Google SRE book says 100% is almost never the right target: users can't tell 99.99% from 99.999%, and each extra nine costs much more.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>SLI</b> (indicator): a quantitative measure of the service, ideally from the user's point of view, like "ratio of good requests". <b>SLO</b> (objective): the target for the SLI over a window ("99.9% over 30 days"). <b>SLA</b> (agreement): a contract with consequences (penalty, credits) if the SLO is missed. <b>Error budget</b>: 100% − SLO, the failure you're allowed to spend.</div>
+  <p>The SRE book's SLA test: "what happens if it's not met?". If nothing formally happens, it's an SLO. Internal SLOs are usually tighter than the SLA, as a safety margin.</p>
+  <h3>Error budget math</h3>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">SLO</th><th align="left" style="padding:6px">Budget</th><th align="left" style="padding:6px">In 30 days (time)</th><th align="left" style="padding:6px">In 10 M requests</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">99%</td><td style="padding:6px">1%</td><td style="padding:6px">7.2 h</td><td style="padding:6px">100,000 failures</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">99.9%</td><td style="padding:6px">0.1%</td><td style="padding:6px">43.2 min</td><td style="padding:6px">10,000 failures</td></tr>
+    <tr><td style="padding:6px">99.99%</td><td style="padding:6px">0.01%</td><td style="padding:6px">4.32 min</td><td style="padding:6px">1,000 failures</td></tr>
+  </table>
+  <p>Google measures availability as <b>request success rate</b>, not uptime, because in a distributed system "being up" is partial.</p>
+  <h3>Burn rate</h3>
+  <p><b>Burn rate</b> is how fast you spend the budget, relative to the SLO. Burn rate 1 = the budget runs out exactly at the end of the window. With a 99.9% SLO over 30 days:</p>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Burn rate</th><th align="left" style="padding:6px">Error rate</th><th align="left" style="padding:6px">Budget gone in</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">1</td><td style="padding:6px">0.1%</td><td style="padding:6px">30 days</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">2</td><td style="padding:6px">0.2%</td><td style="padding:6px">15 days</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">10</td><td style="padding:6px">1%</td><td style="padding:6px">3 days</td></tr>
+    <tr><td style="padding:6px">1,000</td><td style="padding:6px">100%</td><td style="padding:6px">43 minutes</td></tr>
+  </table>
+  <p>Budget consumed = burn rate × alert window ÷ period. E.g. burn 14.4 for 1 h = 14.4 × 1 h ÷ 720 h = <b>2% of the monthly budget</b>.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>1. Pick SLIs from the user's point of view</h3>
+  <ul>
+    <li><b>Availability</b>: requests with status &lt; 500 / valid requests.</li>
+    <li><b>Latency</b>: requests with duration &lt; 300 ms / total (comes from the histogram bucket at 0.3 s).</li>
+  </ul>
+  <p>SLO: "99.9% of requests successful over 30 days" and "99% under 300 ms". The SRE book: don't pick the target from current performance, keep few SLOs, start loose and tighten later. Removes "nobody knows if it's good".</p>
+  <h3>2. Alert on symptoms, not causes</h3>
+  <p>Page only for what affects users and needs action. The SRE book: every page should be actionable; if the response is robotic, it shouldn't be a page. CPU becomes a dashboard or a ticket. Removes "high CPU wakes someone up".</p>
+  <h3>3. Multiwindow, multi-burn-rate (recommended by the SRE Workbook)</h3>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Severity</th><th align="left" style="padding:6px">Long window</th><th align="left" style="padding:6px">Short window</th><th align="left" style="padding:6px">Burn rate</th><th align="left" style="padding:6px">Budget spent</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Page</td><td style="padding:6px">1 h</td><td style="padding:6px">5 min</td><td style="padding:6px">14.4</td><td style="padding:6px">2%</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Page</td><td style="padding:6px">6 h</td><td style="padding:6px">30 min</td><td style="padding:6px">6</td><td style="padding:6px">5%</td></tr>
+    <tr><td style="padding:6px">Ticket</td><td style="padding:6px">3 days</td><td style="padding:6px">6 h</td><td style="padding:6px">1</td><td style="padding:6px">10%</td></tr>
+  </table>
+  <p>The long window ensures it's <b>significant</b> (real budget was spent); the short window (1/12 of the long one) ensures it's <b>still happening</b>, so the alert stops soon after the problem goes away. Both must be above the threshold:</p>
+<pre># Page: burn rate &gt; 14.4 over the 1 h window AND the 5 min window (SLO 99.9% → budget 0.001)
+(
+  sum(rate(http_requests_total{code=~"5.."}[1h])) / sum(rate(http_requests_total[1h]))
+    &gt; (14.4 * 0.001)
+)
+and
+(
+  sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))
+    &gt; (14.4 * 0.001)
+)</pre>
+  <ul>
+    <li>2% spike for 6 minutes: burn ~20 in the 5 min window, but over 1 h the average is ~2 (&lt; 14.4). <b>Nobody gets woken up.</b> Removes paging for nothing.</li>
+    <li>Constant 0.5% for 10 days: burn 5. No page, but the 3-day <b>ticket</b> fires (burn &gt; 1). Removes the slow burn that slipped through.</li>
+    <li>Full outage: burn 1,000; the 1 h window crosses 14.4 in under a minute. Fast page.</li>
+  </ul>
+  <h3>4. Error budget policy</h3>
+  <p>While there's budget, deploy as usual. If the budget runs out, the team prioritizes reliability until it recovers. That turns "is it stable?" into a number. The SRE book says the budget aligns incentives and the product team starts to self-police. Removes the fight without criteria.</p>
+  <div class="key"><b>Low-traffic service:</b> with 10 requests per hour, one failure is a 10% error rate (burn 100). The Workbook suggests synthetic traffic, grouping services, or different windows and SLOs.</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to say it in an interview</h2>
+  <p>"How do you decide what to alert on?"</p>
+<pre>"I alert on symptoms that users feel, based on SLOs, not on causes like
+CPU. First I pick SLIs from the user's point of view, for example the ratio
+of successful requests and the ratio of requests under 300 ms. Then an SLO,
+like 99.9% over 30 days, which gives an error budget of 0.1%, about 43
+minutes or 10,000 failed requests out of 10 million.
+
+Then I alert on burn rate with multiple windows: page if we burn the budget
+14.4 times faster than allowed over the last hour and the last 5 minutes,
+which is 2% of the monthly budget; a ticket for slow burns over 3 days.
+Short spikes don't wake anyone up, slow regressions still get caught, and
+every page is actionable. CPU and memory stay on dashboards."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>SLI</dt><dd>Measure of the service as users see it: good events / valid events.</dd>
+    <dt>SLO</dt><dd>Target for an SLI over a window. <span class="avoid">Avoid confusing it with SLA.</span></dd>
+    <dt>SLA</dt><dd>Contract with financial or legal consequences.</dd>
+    <dt>Error budget</dt><dd>100% − SLO: how much failure is acceptable in the window.</dd>
+    <dt>Burn rate</dt><dd>Speed of budget consumption; 1 = runs out at the end of the window.</dd>
+    <dt>Multiwindow alert</dt><dd>Alert that requires both a long and a short window above the threshold.</dd>
+    <dt>Precision / recall</dt><dd>Share of alerts that were real / share of real problems that alerted.</dd>
+    <dt>Detection time / reset time</dt><dd>Time to alert / time the alert keeps firing after resolution.</dd>
+    <dt>Error budget policy</dt><dd>What the team does when the budget runs out (e.g. freeze features).</dd>
+    <dt>Actionable</dt><dd>An alert that needs a human action now.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">99.9% SLO in a month with 2 million requests. How many failures does the budget allow?</p>
+    <button class="opt" data-i="0">200</button>
+    <button class="opt" data-i="1">2,000</button>
+    <button class="opt" data-i="2">20,000</button>
+    <div class="why">0.1% of 2,000,000 = 2,000.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">A service with a 99.9% SLO has a constant 0.3% error rate. What's the burn rate and when does the 30-day budget run out?</p>
+    <button class="opt" data-i="0">Burn 0.3; never.</button>
+    <button class="opt" data-i="1">Burn 30; in 1 day.</button>
+    <button class="opt" data-i="2">Burn 3; in 10 days.</button>
+    <div class="why">0.3% ÷ 0.1% = 3. 30 days ÷ 3 = 10 days.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">Why also require the short window (5 min) on the 1 h alert?</p>
+    <button class="opt" data-i="0">So the alert stops soon after the problem goes away, instead of firing for up to an hour.</button>
+    <button class="opt" data-i="1">To alert more often.</button>
+    <button class="opt" data-i="2">Because Prometheus doesn't accept 1 h windows alone.</button>
+    <div class="why">The long window alone has a bad reset time: it stays above the threshold for up to an hour after the fix. The short one confirms it's still happening.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook, ch. 5: Alerting on SLOs</a> <span class="next">read next</span></li>
+    <li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE Book, ch. 4: Service Level Objectives</a></li>
+    <li><a href="https://sre.google/sre-book/embracing-risk/">Google SRE Book, ch. 3: Embracing Risk (error budget)</a></li>
+    <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE Book, ch. 6: symptoms vs causes, paging rules</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

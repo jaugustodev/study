@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duplicate rows after combining two tables: which SQL techniques?</title>
+<script type="application/json" id="lesson-meta">{"title":"Duplicate rows after combining two tables: which SQL techniques?","title_pt":"Linhas duplicadas ao combinar duas tabelas: quais técnicas de SQL?","area":"Interview Questions","order":8,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>Linhas duplicadas ao combinar duas tabelas: quais técnicas de SQL?</h1>
+<p class="promise">No fim você explica de onde vêm as duplicadas (JOIN um-para-muitos ou UNION ALL) e escolhe entre DISTINCT, UNION, GROUP BY, EXISTS e ROW_NUMBER conforme o que você quer manter.</p>
+
+<section>
+  <h2><span class="ic">1</span>A base: por que um JOIN repete linhas</h2>
+  <h3>Clientes e pedidos</h3>
+  <p><code>Customers</code>: Ana (Id 1) e Bruno (Id 2). <code>Orders</code>: Ana tem 3 pedidos, Bruno tem 1.</p>
+<pre>SELECT c.Id, c.Name
+FROM Customers c
+JOIN Orders o ON o.CustomerId = c.Id
+WHERE o.Total &gt; 100;</pre>
+  <div class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-label="Ana com 3 pedidos aparece 3 vezes no resultado do JOIN">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <rect x="20" y="40" width="120" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="80" y="62" fill="#263444">Ana (1)</text>
+        <rect x="20" y="100" width="120" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="80" y="122" fill="#263444">Bruno (2)</text>
+        <rect x="260" y="14" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="34" fill="#263444">Pedido 10 (Ana)</text>
+        <rect x="260" y="52" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="72" fill="#263444">Pedido 11 (Ana)</text>
+        <rect x="260" y="90" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="110" fill="#263444">Pedido 12 (Ana)</text>
+        <rect x="260" y="128" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="148" fill="#263444">Pedido 20 (Bruno)</text>
+        <rect x="510" y="14" width="150" height="30" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="585" y="34" fill="#B83A31">1, Ana</text>
+        <rect x="510" y="52" width="150" height="30" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="585" y="72" fill="#B83A31">1, Ana</text>
+        <rect x="510" y="90" width="150" height="30" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="585" y="110" fill="#B83A31">1, Ana</text>
+        <rect x="510" y="128" width="150" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="585" y="148" fill="#263444">2, Bruno</text>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M140 57L260 29"/><path d="M140 57L260 67"/><path d="M140 57L260 105"/><path d="M140 117L260 143"/><path d="M390 29H510"/><path d="M390 67H510"/><path d="M390 105H510"/><path d="M390 143H510"/></g>
+    </svg>
+  </div>
+  <p>O JOIN gera <b>uma linha por par que casa</b>. Ana casa com 3 pedidos, então aparece 3 vezes. Não é bug do banco: é o JOIN fazendo exatamente o que manda. A pergunta "quais clientes têm pedido acima de 100?" virou "uma linha por pedido".</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>A outra fonte: juntar duas listas</h2>
+  <p>Você tem <code>NewsletterSubscribers</code> e <code>Customers</code>, e quer uma lista única de e-mails para uma campanha. <code>UNION ALL</code> junta as duas e <b>mantém</b> duplicadas: quem está nas duas tabelas recebe o e-mail duas vezes.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que importa</h2>
+  <p>Duplicadas inflam contagens e somas (o faturamento da Ana sai triplicado se você somar uma coluna do cliente), mandam mensagens repetidas e escondem um JOIN errado. Antes de remover, descubra <b>de onde</b> vêm: JOIN um-para-muitos, chave de JOIN incompleta, UNION ALL, ou dado realmente duplicado na tabela.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>As técnicas</h2>
+  <div class="key"><b>Ideia-chave.</b> Escolha pela intenção: só quero linhas únicas (DISTINCT / UNION), quero um resumo por chave (GROUP BY), só quero saber se existe (EXISTS), ou quero manter <b>uma</b> linha específica por chave (ROW_NUMBER).</div>
+<pre>-- 1. DISTINCT: linhas idênticas viram uma
+SELECT DISTINCT c.Id, c.Name
+FROM Customers c JOIN Orders o ON o.CustomerId = c.Id
+WHERE o.Total &gt; 100;
+
+-- 2. EXISTS: não multiplica, porque só testa se existe (muitas vezes a melhor correção)
+SELECT c.Id, c.Name
+FROM Customers c
+WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerId = c.Id AND o.Total &gt; 100);
+
+-- 3. GROUP BY: uma linha por grupo, com agregação
+SELECT c.Id, c.Name, COUNT(*) AS Orders, SUM(o.Total) AS Spent
+FROM Customers c JOIN Orders o ON o.CustomerId = c.Id
+GROUP BY c.Id, c.Name;
+
+-- 4. UNION (sem ALL) remove duplicadas entre as duas listas
+SELECT Email FROM NewsletterSubscribers
+UNION
+SELECT Email FROM Customers;
+
+-- 5. ROW_NUMBER: manter só o pedido mais recente de cada cliente
+WITH ranked AS (
+  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY o.CustomerId ORDER BY o.CreatedAt DESC) AS rn
+  FROM Orders o
+)
+SELECT * FROM ranked WHERE rn = 1;</pre>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Quando usar cada uma</h2>
+  <ul>
+    <li><b>DISTINCT:</b> rápido de escrever; remove linhas 100% iguais. Cuidado: pode esconder um JOIN errado e custa uma ordenação/hash no banco.</li>
+    <li><b>EXISTS / IN:</b> quando a segunda tabela só serve de filtro. Remove a causa (o JOIN que multiplica), não o sintoma.</li>
+    <li><b>GROUP BY:</b> quando você quer um resumo por chave (contagem, soma, última data).</li>
+    <li><b>UNION vs UNION ALL:</b> UNION remove duplicadas; UNION ALL mantém (e é mais barato quando você sabe que não há repetição).</li>
+    <li><b>ROW_NUMBER() OVER (PARTITION BY ...):</b> quando as linhas são "quase iguais" e você precisa escolher qual manter (a mais recente, a de maior valor). Também serve para limpar duplicadas reais: <code>DELETE</code> onde <code>rn &gt; 1</code>.</li>
+    <li><b>Na raiz:</b> confira a condição do JOIN (todas as colunas da chave?) e crie <code>UNIQUE</code> constraint para impedir duplicadas novas.</li>
+  </ul>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como responder na entrevista</h2>
+  <p>A pergunta foi "If you combine data from two tables and discover duplicate rows, what SQL techniques could you use to handle that?". Você disse que não lembrava. Mesmo sem lembrar a sintaxe, dava para citar DISTINCT e UNION, que é o mínimo esperado.</p>
+<pre>"First I'd check why they're duplicated. Usually it's a one-to-many join, like
+customers joined to orders, so a customer shows up once per order, or a
+UNION ALL. Then it depends on what I want. If I just need unique rows,
+SELECT DISTINCT, or UNION instead of UNION ALL. If the second table is only
+a filter, I'd replace the join with EXISTS, so rows don't multiply at all.
+If I need one row per key with totals, GROUP BY with aggregates. And if I
+need to keep one specific row per key, like the latest order per customer,
+ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY CreatedAt DESC) and keep
+row number 1. The same pattern lets me delete real duplicates, and then a
+unique constraint prevents new ones."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>JOIN um-para-muitos</dt><dd>Cada linha do lado "um" se repete para cada linha que casa do lado "muitos".</dd>
+    <dt>DISTINCT</dt><dd>Mantém só linhas únicas no resultado; NULLs contam como iguais.</dd>
+    <dt>UNION / UNION ALL</dt><dd>Concatena dois resultados; UNION remove duplicadas, UNION ALL mantém.</dd>
+    <dt>EXISTS</dt><dd>Testa se a subquery retorna alguma linha; não multiplica o resultado.</dd>
+    <dt>ROW_NUMBER()</dt><dd>Numera as linhas dentro de cada partição, começando em 1. <span class="avoid">Evite: confundir com RANK, que repete o número em empates.</span></dd>
+    <dt>GROUP BY</dt><dd>Agrupa linhas e devolve uma por grupo, em geral com agregações.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">Você quer a lista de produtos que já foram vendidos pelo menos uma vez, sem repetir. Qual é a melhor opção?</p>
+    <button class="opt" data-i="0">JOIN Products com OrderItems, sem mais nada.</button>
+    <button class="opt" data-i="1"><code>WHERE EXISTS (SELECT 1 FROM OrderItems i WHERE i.ProductId = p.Id)</code></button>
+    <button class="opt" data-i="2">UNION ALL entre Products e OrderItems.</button>
+    <div class="why">OrderItems só serve de filtro. EXISTS não multiplica as linhas, então nem gera as duplicadas.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">A tabela Contacts tem o mesmo e-mail várias vezes, com datas diferentes. Você quer manter só o registro mais recente de cada e-mail. Qual técnica?</p>
+    <button class="opt" data-i="0">SELECT DISTINCT *</button>
+    <button class="opt" data-i="1">UNION</button>
+    <button class="opt" data-i="2">ROW_NUMBER() OVER (PARTITION BY Email ORDER BY UpdatedAt DESC) e ficar com rn = 1</button>
+    <div class="why">As linhas não são idênticas (datas diferentes), então DISTINCT não junta. ROW_NUMBER escolhe qual linha manter por chave.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">Duas consultas retornam 5 linhas cada, e 2 linhas aparecem nas duas. Quantas linhas saem com UNION e com UNION ALL?</p>
+    <button class="opt" data-i="0">UNION: 8. UNION ALL: 10.</button>
+    <button class="opt" data-i="1">As duas: 10.</button>
+    <button class="opt" data-i="2">UNION: 10. UNION ALL: 8.</button>
+    <div class="why">UNION remove as 2 repetidas (5 + 5 − 2 = 8); UNION ALL mantém todas.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/row-number-transact-sql">ROW_NUMBER (Transact-SQL)</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/language-elements/set-operators-union-transact-sql">UNION (Transact-SQL)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/queries/select-clause-transact-sql">SELECT clause: DISTINCT</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/language-elements/exists-transact-sql">EXISTS (Transact-SQL)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql">GROUP BY (Transact-SQL)</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>Duplicate rows after combining two tables: which SQL techniques?</h1>
+<p class="promise">By the end you can explain where duplicates come from (a one-to-many JOIN or UNION ALL) and choose between DISTINCT, UNION, GROUP BY, EXISTS and ROW_NUMBER based on what you want to keep.</p>
+
+<section>
+  <h2><span class="ic">1</span>The base: why a JOIN repeats rows</h2>
+  <h3>Customers and orders</h3>
+  <p><code>Customers</code>: Ana (Id 1) and Bruno (Id 2). <code>Orders</code>: Ana has 3 orders, Bruno has 1.</p>
+<pre>SELECT c.Id, c.Name
+FROM Customers c
+JOIN Orders o ON o.CustomerId = c.Id
+WHERE o.Total &gt; 100;</pre>
+  <div class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-label="Ana with 3 orders shows up 3 times in the JOIN result">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <rect x="20" y="40" width="120" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="80" y="62" fill="#263444">Ana (1)</text>
+        <rect x="20" y="100" width="120" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="80" y="122" fill="#263444">Bruno (2)</text>
+        <rect x="260" y="14" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="34" fill="#263444">Order 10 (Ana)</text>
+        <rect x="260" y="52" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="72" fill="#263444">Order 11 (Ana)</text>
+        <rect x="260" y="90" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="110" fill="#263444">Order 12 (Ana)</text>
+        <rect x="260" y="128" width="130" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325" y="148" fill="#263444">Order 20 (Bruno)</text>
+        <rect x="510" y="14" width="150" height="30" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="585" y="34" fill="#B83A31">1, Ana</text>
+        <rect x="510" y="52" width="150" height="30" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="585" y="72" fill="#B83A31">1, Ana</text>
+        <rect x="510" y="90" width="150" height="30" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="585" y="110" fill="#B83A31">1, Ana</text>
+        <rect x="510" y="128" width="150" height="30" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="585" y="148" fill="#263444">2, Bruno</text>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M140 57L260 29"/><path d="M140 57L260 67"/><path d="M140 57L260 105"/><path d="M140 117L260 143"/><path d="M390 29H510"/><path d="M390 67H510"/><path d="M390 105H510"/><path d="M390 143H510"/></g>
+    </svg>
+  </div>
+  <p>A JOIN produces <b>one row per matching pair</b>. Ana matches 3 orders, so she appears 3 times. It's not a database bug: the JOIN does exactly what it says. The question "which customers have an order over 100?" turned into "one row per order".</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>The other source: merging two lists</h2>
+  <p>You have <code>NewsletterSubscribers</code> and <code>Customers</code>, and want one list of emails for a campaign. <code>UNION ALL</code> merges both and <b>keeps</b> duplicates: anyone in both tables gets the email twice.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it matters</h2>
+  <p>Duplicates inflate counts and sums (Ana's revenue comes out tripled if you sum a customer column), send repeated messages, and hide a wrong JOIN. Before removing them, find out <b>where</b> they come from: a one-to-many JOIN, an incomplete JOIN key, UNION ALL, or data that is really duplicated in the table.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The techniques</h2>
+  <div class="key"><b>Key idea.</b> Pick by intent: I only want unique rows (DISTINCT / UNION), I want a summary per key (GROUP BY), I only want to know if something exists (EXISTS), or I want to keep <b>one</b> specific row per key (ROW_NUMBER).</div>
+<pre>-- 1. DISTINCT: identical rows collapse into one
+SELECT DISTINCT c.Id, c.Name
+FROM Customers c JOIN Orders o ON o.CustomerId = c.Id
+WHERE o.Total &gt; 100;
+
+-- 2. EXISTS: doesn't multiply, it only tests existence (often the best fix)
+SELECT c.Id, c.Name
+FROM Customers c
+WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.CustomerId = c.Id AND o.Total &gt; 100);
+
+-- 3. GROUP BY: one row per group, with aggregates
+SELECT c.Id, c.Name, COUNT(*) AS Orders, SUM(o.Total) AS Spent
+FROM Customers c JOIN Orders o ON o.CustomerId = c.Id
+GROUP BY c.Id, c.Name;
+
+-- 4. UNION (no ALL) removes duplicates across both lists
+SELECT Email FROM NewsletterSubscribers
+UNION
+SELECT Email FROM Customers;
+
+-- 5. ROW_NUMBER: keep only each customer's most recent order
+WITH ranked AS (
+  SELECT o.*, ROW_NUMBER() OVER (PARTITION BY o.CustomerId ORDER BY o.CreatedAt DESC) AS rn
+  FROM Orders o
+)
+SELECT * FROM ranked WHERE rn = 1;</pre>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>When to use each</h2>
+  <ul>
+    <li><b>DISTINCT:</b> quick to write; removes rows that are 100% identical. Careful: it can hide a wrong JOIN and costs a sort/hash in the database.</li>
+    <li><b>EXISTS / IN:</b> when the second table is only a filter. Removes the cause (the multiplying JOIN), not the symptom.</li>
+    <li><b>GROUP BY:</b> when you want a summary per key (count, sum, latest date).</li>
+    <li><b>UNION vs UNION ALL:</b> UNION removes duplicates; UNION ALL keeps them (and is cheaper when you know there are none).</li>
+    <li><b>ROW_NUMBER() OVER (PARTITION BY ...):</b> when rows are "almost the same" and you must choose which to keep (the latest, the highest value). Also cleans real duplicates: <code>DELETE</code> where <code>rn &gt; 1</code>.</li>
+    <li><b>At the root:</b> check the JOIN condition (every key column?) and add a <code>UNIQUE</code> constraint to stop new duplicates.</li>
+  </ul>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to answer in the interview</h2>
+  <p>The question was "If you combine data from two tables and discover duplicate rows, what SQL techniques could you use to handle that?". You said you didn't remember. Even without the syntax, naming DISTINCT and UNION was the minimum expected.</p>
+<pre>"First I'd check why they're duplicated. Usually it's a one-to-many join, like
+customers joined to orders, so a customer shows up once per order, or a
+UNION ALL. Then it depends on what I want. If I just need unique rows,
+SELECT DISTINCT, or UNION instead of UNION ALL. If the second table is only
+a filter, I'd replace the join with EXISTS, so rows don't multiply at all.
+If I need one row per key with totals, GROUP BY with aggregates. And if I
+need to keep one specific row per key, like the latest order per customer,
+ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY CreatedAt DESC) and keep
+row number 1. The same pattern lets me delete real duplicates, and then a
+unique constraint prevents new ones."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>One-to-many JOIN</dt><dd>Each row on the "one" side repeats for every matching row on the "many" side.</dd>
+    <dt>DISTINCT</dt><dd>Keeps only unique rows in the result; NULLs count as equal.</dd>
+    <dt>UNION / UNION ALL</dt><dd>Concatenates two results; UNION removes duplicates, UNION ALL keeps them.</dd>
+    <dt>EXISTS</dt><dd>Tests whether a subquery returns any row; doesn't multiply the result.</dd>
+    <dt>ROW_NUMBER()</dt><dd>Numbers rows within each partition, starting at 1. <span class="avoid">Avoid: mixing it up with RANK, which repeats the number on ties.</span></dd>
+    <dt>GROUP BY</dt><dd>Groups rows and returns one per group, usually with aggregates.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">You want the list of products sold at least once, without repeats. What's the best option?</p>
+    <button class="opt" data-i="0">JOIN Products with OrderItems, nothing else.</button>
+    <button class="opt" data-i="1"><code>WHERE EXISTS (SELECT 1 FROM OrderItems i WHERE i.ProductId = p.Id)</code></button>
+    <button class="opt" data-i="2">UNION ALL between Products and OrderItems.</button>
+    <div class="why">OrderItems is only a filter. EXISTS doesn't multiply rows, so duplicates never appear.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">The Contacts table has the same email several times, with different dates. You want only the most recent record per email. Which technique?</p>
+    <button class="opt" data-i="0">SELECT DISTINCT *</button>
+    <button class="opt" data-i="1">UNION</button>
+    <button class="opt" data-i="2">ROW_NUMBER() OVER (PARTITION BY Email ORDER BY UpdatedAt DESC), keep rn = 1</button>
+    <div class="why">The rows aren't identical (different dates), so DISTINCT won't merge them. ROW_NUMBER picks which row to keep per key.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">Two queries return 5 rows each, and 2 rows appear in both. How many rows with UNION and with UNION ALL?</p>
+    <button class="opt" data-i="0">UNION: 8. UNION ALL: 10.</button>
+    <button class="opt" data-i="1">Both: 10.</button>
+    <button class="opt" data-i="2">UNION: 10. UNION ALL: 8.</button>
+    <div class="why">UNION removes the 2 repeats (5 + 5 − 2 = 8); UNION ALL keeps all of them.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/row-number-transact-sql">ROW_NUMBER (Transact-SQL)</a> <span class="next">read next</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/language-elements/set-operators-union-transact-sql">UNION (Transact-SQL)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/queries/select-clause-transact-sql">SELECT clause: DISTINCT</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/language-elements/exists-transact-sql">EXISTS (Transact-SQL)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql">GROUP BY (Transact-SQL)</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

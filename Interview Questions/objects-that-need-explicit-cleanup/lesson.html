@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which .NET objects need explicit cleanup?</title>
+<script type="application/json" id="lesson-meta">{"title":"Which .NET objects need explicit cleanup?","title_pt":"Quais objetos do .NET precisam de limpeza explícita?","area":"Interview Questions","order":5,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>Quais objetos do .NET precisam de limpeza explícita?</h1>
+<p class="promise">No fim você separa o que o Garbage Collector limpa sozinho do que ele não sabe limpar, e explica IDisposable e <code>using</code> sem confundir Dispose com liberar memória.</p>
+
+<section>
+  <h2><span class="ic">1</span>A base: o que o GC faz</h2>
+  <h3>Memória gerenciada é problema do GC</h3>
+  <p>Quando você faz <code>new Order()</code>, o objeto vai para o heap gerenciado. Quando ninguém mais referencia esse objeto, o <b>Garbage Collector</b> recupera a memória sozinho, em algum momento. Você não chama nada. Para uma <code>List&lt;Order&gt;</code> ou uma <code>string</code>, não existe limpeza explícita.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Um job que abre arquivos e conexões em loop</h3>
+<pre>foreach (var file in files)                 // 10.000 arquivos
+{
+    var stream = File.OpenRead(file);        // handle do sistema operacional
+    var conn = new SqlConnection(cs);        // conexão real com o banco
+    conn.Open();
+    Import(stream, conn);
+    // ninguém chama Dispose
+}</pre>
+  <p>Depois de algumas centenas de iterações: "The timeout period elapsed prior to obtaining a connection from the pool" (o pool de conexões esgotou) e arquivos que continuam travados para outros processos. A memória está ótima; o que acabou foram <b>handles e conexões</b>.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>O <code>FileStream</code> e a <code>SqlConnection</code> são objetos .NET pequenos, mas cada um segura um recurso <b>fora</b> do heap: um handle de arquivo do sistema operacional, um socket, uma conexão aberta no SQL Server. A doc da Microsoft diz que o GC não sabe liberar nem limpar recursos não gerenciados.</p>
+  <p>O GC só roda quando falta memória, e não tem pressa. Até lá, o handle continua aberto. Um finalizer até poderia fechar, mas a doc chama a finalização de não determinística: você não sabe quando acontece.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>Recursos não gerenciados + IDisposable.</b> Objetos que envolvem recursos do sistema operacional (arquivos, sockets, conexões de rede e banco, handles) implementam <code>IDisposable</code>. Chamar <code>Dispose()</code> libera o recurso <b>na hora</b>, de forma determinística. A memória do objeto continua sendo trabalho do GC.</div>
+  <p>Exemplos que precisam de Dispose: <code>SqlConnection</code>, <code>SqlCommand</code>, <code>DbContext</code>, <code>FileStream</code>, <code>StreamReader</code>/<code>StreamWriter</code>, <code>Timer</code>, <code>CancellationTokenSource</code>, <code>MemoryMappedFile</code>, e qualquer classe sua que segure um desses.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+<pre>foreach (var file in files)
+{
+    using var stream = File.OpenRead(file);
+    using var conn = new SqlConnection(cs);
+    conn.Open();
+    Import(stream, conn);
+}   // fim do escopo: Dispose em conn e depois em stream, mesmo se houver exceção</pre>
+  <ul>
+    <li><b><code>using</code></b> chama Dispose ao sair do bloco, inclusive com exceção ou <code>return</code>. Remove o vazamento.</li>
+    <li><b>Conexão de banco:</b> Dispose não derruba a conexão física; devolve ao <b>connection pool</b>. Por isso abrir tarde e fechar cedo é barato.</li>
+    <li><b><code>await using</code></b> para tipos com <code>IAsyncDisposable</code> (DbContext, streams assíncronos).</li>
+    <li><b>DI:</b> objetos criados pelo container (um DbContext scoped, por exemplo) são descartados pelo container no fim do escopo. Você não chama Dispose neles.</li>
+    <li><b>Exceção famosa: HttpClient.</b> Ele é IDisposable, mas criar e descartar um por requisição esgota as portas do sistema. A doc manda reutilizar (singleton com <code>PooledConnectionLifetime</code>) ou usar <code>IHttpClientFactory</code>.</li>
+  </ul>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como responder na entrevista</h2>
+  <p>A pergunta foi "What kinds of objects in .NET typically need explicit cleanup?". Você acertou a conexão com o banco, mas disse que o Dispose "limpa o garbage collector". Dispose não libera memória gerenciada; ele libera o recurso externo.</p>
+<pre>"Objects that hold unmanaged resources, things the garbage collector doesn't
+know how to release: file handles, sockets, database connections, streams,
+timers. They implement IDisposable, and I wrap them in a using block or
+using declaration, so Dispose runs deterministically, even on exceptions.
+For a SqlConnection, Dispose returns the connection to the pool.
+Managed memory itself is still the GC's job; Dispose doesn't free it.
+Two caveats: objects resolved from DI are disposed by the container, and
+HttpClient should be reused or created through IHttpClientFactory, because
+disposing one per request can exhaust sockets."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Recurso não gerenciado</dt><dd>Recurso fora do heap .NET (handle de arquivo, socket, conexão) que o GC não sabe liberar.</dd>
+    <dt>IDisposable</dt><dd>Interface com <code>Dispose()</code>, que libera recursos na hora. <span class="avoid">Evite: "limpa a memória".</span></dd>
+    <dt>using</dt><dd>Garante a chamada a Dispose ao sair do escopo, mesmo com exceção.</dd>
+    <dt>Finalizer</dt><dd>Método chamado pelo GC antes de recolher o objeto; não determinístico, último recurso.</dd>
+    <dt>Connection pool</dt><dd>Conjunto de conexões físicas reaproveitadas; Dispose devolve a conexão a ele.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">Qual destes precisa de Dispose?</p>
+    <button class="opt" data-i="0">Uma <code>List&lt;string&gt;</code> com 1 milhão de itens.</button>
+    <button class="opt" data-i="1">Um <code>StringBuilder</code> grande.</button>
+    <button class="opt" data-i="2">Um <code>StreamWriter</code> escrevendo num arquivo.</button>
+    <div class="why">Lista e StringBuilder são só memória gerenciada, o GC cuida. O StreamWriter segura um handle de arquivo (e um buffer que precisa de flush).</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">O que <code>conn.Dispose()</code> faz numa SqlConnection com pooling ligado?</p>
+    <button class="opt" data-i="0">Devolve a conexão física ao pool para ser reutilizada.</button>
+    <button class="opt" data-i="1">Libera a memória do objeto imediatamente.</button>
+    <button class="opt" data-i="2">Força o GC a rodar.</button>
+    <div class="why">Dispose libera o recurso (aqui, devolvendo ao pool). A memória do objeto é recolhida pelo GC depois.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">Um serviço faz <code>using var client = new HttpClient();</code> a cada requisição, com muito tráfego. O que pode acontecer?</p>
+    <button class="opt" data-i="0">Nada, é o padrão correto.</button>
+    <button class="opt" data-i="1">Esgotar as portas disponíveis (socket exhaustion).</button>
+    <button class="opt" data-i="2">Vazamento de memória gerenciada.</button>
+    <div class="why">Cada HttpClient tem seu pool de conexões. Criar e descartar um por requisição pode esgotar as portas do SO; reutilize ou use IHttpClientFactory.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/unmanaged">Cleaning up unmanaged resources (Microsoft Learn)</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose">Implement a Dispose method</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using">using statement</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/networking/http/httpclient-guidelines">HttpClient guidelines</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>Which .NET objects need explicit cleanup?</h1>
+<p class="promise">By the end you can separate what the Garbage Collector cleans by itself from what it can't, and explain IDisposable and <code>using</code> without mixing up Dispose with freeing memory.</p>
+
+<section>
+  <h2><span class="ic">1</span>The base: what the GC does</h2>
+  <h3>Managed memory is the GC's problem</h3>
+  <p>When you write <code>new Order()</code>, the object lands on the managed heap. Once nothing references it, the <b>Garbage Collector</b> reclaims the memory by itself, at some point. You call nothing. A <code>List&lt;Order&gt;</code> or a <code>string</code> needs no explicit cleanup.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>A job opening files and connections in a loop</h3>
+<pre>foreach (var file in files)                 // 10,000 files
+{
+    var stream = File.OpenRead(file);        // operating system handle
+    var conn = new SqlConnection(cs);        // real database connection
+    conn.Open();
+    Import(stream, conn);
+    // nobody calls Dispose
+}</pre>
+  <p>After a few hundred iterations: "The timeout period elapsed prior to obtaining a connection from the pool" (pool exhausted), and files still locked for other processes. Memory is fine; what ran out were <b>handles and connections</b>.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p><code>FileStream</code> and <code>SqlConnection</code> are small .NET objects, but each holds a resource <b>outside</b> the heap: an OS file handle, a socket, an open connection on SQL Server. Microsoft's docs say the GC doesn't know how to release and clean up unmanaged resources.</p>
+  <p>The GC only runs when memory is needed, and it's in no hurry. Until then, the handle stays open. A finalizer could close it, but the docs call finalization non-deterministic: you don't know when it runs.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>Unmanaged resources + IDisposable.</b> Objects wrapping OS resources (files, sockets, network and database connections, handles) implement <code>IDisposable</code>. Calling <code>Dispose()</code> releases the resource <b>right away</b>, deterministically. The object's memory is still the GC's job.</div>
+  <p>Examples that need Dispose: <code>SqlConnection</code>, <code>SqlCommand</code>, <code>DbContext</code>, <code>FileStream</code>, <code>StreamReader</code>/<code>StreamWriter</code>, <code>Timer</code>, <code>CancellationTokenSource</code>, <code>MemoryMappedFile</code>, and any class of yours that holds one of them.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+<pre>foreach (var file in files)
+{
+    using var stream = File.OpenRead(file);
+    using var conn = new SqlConnection(cs);
+    conn.Open();
+    Import(stream, conn);
+}   // end of scope: Dispose on conn, then on stream, even on exceptions</pre>
+  <ul>
+    <li><b><code>using</code></b> calls Dispose when leaving the scope, even on an exception or <code>return</code>. Removes the leak.</li>
+    <li><b>Database connections:</b> Dispose doesn't drop the physical connection; it returns it to the <b>connection pool</b>. That's why open late, close early is cheap.</li>
+    <li><b><code>await using</code></b> for types with <code>IAsyncDisposable</code> (DbContext, async streams).</li>
+    <li><b>DI:</b> objects created by the container (a scoped DbContext, say) are disposed by the container at the end of the scope. You don't call Dispose on them.</li>
+    <li><b>The famous exception: HttpClient.</b> It is IDisposable, but creating and disposing one per request exhausts OS ports. The docs say reuse it (singleton with <code>PooledConnectionLifetime</code>) or use <code>IHttpClientFactory</code>.</li>
+  </ul>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to answer in the interview</h2>
+  <p>The question was "What kinds of objects in .NET typically need explicit cleanup?". You got the database connection right, but said Dispose "cleans the garbage collector". Dispose doesn't free managed memory; it releases the external resource.</p>
+<pre>"Objects that hold unmanaged resources, things the garbage collector doesn't
+know how to release: file handles, sockets, database connections, streams,
+timers. They implement IDisposable, and I wrap them in a using block or
+using declaration, so Dispose runs deterministically, even on exceptions.
+For a SqlConnection, Dispose returns the connection to the pool.
+Managed memory itself is still the GC's job; Dispose doesn't free it.
+Two caveats: objects resolved from DI are disposed by the container, and
+HttpClient should be reused or created through IHttpClientFactory, because
+disposing one per request can exhaust sockets."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Unmanaged resource</dt><dd>A resource outside the .NET heap (file handle, socket, connection) the GC can't release.</dd>
+    <dt>IDisposable</dt><dd>Interface with <code>Dispose()</code>, which releases resources right away. <span class="avoid">Avoid: "cleans memory".</span></dd>
+    <dt>using</dt><dd>Guarantees Dispose is called when leaving scope, even on exceptions.</dd>
+    <dt>Finalizer</dt><dd>Method the GC calls before collecting the object; non-deterministic, last resort.</dd>
+    <dt>Connection pool</dt><dd>A set of reused physical connections; Dispose returns the connection to it.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">Which of these needs Dispose?</p>
+    <button class="opt" data-i="0">A <code>List&lt;string&gt;</code> with 1 million items.</button>
+    <button class="opt" data-i="1">A large <code>StringBuilder</code>.</button>
+    <button class="opt" data-i="2">A <code>StreamWriter</code> writing to a file.</button>
+    <div class="why">The list and StringBuilder are only managed memory; the GC handles them. StreamWriter holds a file handle (and a buffer that must be flushed).</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">What does <code>conn.Dispose()</code> do on a SqlConnection with pooling on?</p>
+    <button class="opt" data-i="0">Returns the physical connection to the pool for reuse.</button>
+    <button class="opt" data-i="1">Frees the object's memory immediately.</button>
+    <button class="opt" data-i="2">Forces the GC to run.</button>
+    <div class="why">Dispose releases the resource (here, by returning it to the pool). The object's memory is collected by the GC later.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">A service does <code>using var client = new HttpClient();</code> on every request, under heavy traffic. What can happen?</p>
+    <button class="opt" data-i="0">Nothing, it's the right pattern.</button>
+    <button class="opt" data-i="1">Running out of available ports (socket exhaustion).</button>
+    <button class="opt" data-i="2">A managed memory leak.</button>
+    <div class="why">Each HttpClient has its own connection pool. Creating and disposing one per request can exhaust OS ports; reuse it or use IHttpClientFactory.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/unmanaged">Cleaning up unmanaged resources (Microsoft Learn)</a> <span class="next">read next</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose">Implement a Dispose method</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using">using statement</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/networking/http/httpclient-guidelines">HttpClient guidelines</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

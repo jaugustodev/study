@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview questions: latency, p99 and debugging scenarios</title>
+<script type="application/json" id="lesson-meta">{"title":"Interview questions: latency, p99 and debugging scenarios","title_pt":"Interview questions: latência, p99 e cenários de debug","area":"Observability","group":"7. Interview questions","group_pt":"7. Perguntas de entrevista","order":11,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>Interview questions: latência, p99 e cenários de debug</h1>
+<p class="promise">8 perguntas práticas sobre latência e investigação de incidentes, do tipo "o p99 subiu, o que você faz?". Cada uma com o raciocínio passo a passo, uma resposta curta em inglês para treinar e a armadilha que derruba candidatos.</p>
+
+<section>
+  <h2><span class="ic">1</span>p99 vs average</h2>
+  <h3>"What is p99 latency, and why not just use the average?"</h3>
+  <p><b>Raciocínio:</b> definir com uma frase, dar um exemplo numérico, dizer por que a cauda importa.</p>
+<pre>"p99 is the value 99% of requests are faster than, so 1 in 100 is slower.
+Latency has a long tail, and the average hides it: if 985 requests take 50 ms
+and 15 take 5 seconds, the average is about 124 ms, which matches no real
+request, while p99 shows the 5 seconds. And users make many requests: a page
+with 50 calls hits at least one p99 request about 40% of the time."</pre>
+  <div class="key"><b>Armadilha:</b> dizer "p99 é o pior caso". O pior caso é o max; p99 ignora 1% mais lento. (Lição 4)</div>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>Averaging percentiles</h2>
+  <h3>"We have p99 per instance. Can we average them to get the service p99?"</h3>
+  <p><b>Raciocínio:</b> não. Percentis não somam. Precisa da distribuição.</p>
+<pre>"No. A percentile depends on the whole distribution, and each instance
+served a different number of requests, so the average of p99s is statistically
+meaningless. I record latency as a histogram, sum the bucket counts across
+instances, and compute the percentile at the end, for example with
+histogram_quantile over sum by le in Prometheus."</pre>
+  <div class="key"><b>Armadilha:</b> responder "uso o maior p99". Também está errado: uma instância com 10 requisições não representa o serviço. (Lição 4)</div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>p99 spike, p50 flat</h2>
+  <h3>"p99 went from 200 ms to 2 s, but p50 didn't change. How do you investigate?"</h3>
+  <p><b>Raciocínio:</b> p50 estável = o caso comum está bem; uma <b>fatia</b> das requisições está lenta. O trabalho é achar o que essa fatia tem em comum.</p>
+  <ol>
+    <li><b>Escopo e tempo:</b> quando começou? Coincide com deploy, mudança de config, pico de tráfego, job agendado?</li>
+    <li><b>Fatiar:</b> p99 por rota, instância/pod, zona, versão, tenant. É uma instância só (GC, vizinho barulhento)? Uma rota? Um cliente?</li>
+    <li><b>Do sintoma ao exemplo:</b> clicar num exemplar do p99 ou filtrar traces com duração &gt; 1 s; ver qual span ocupa o tempo.</li>
+    <li><b>Agrupar atributos dos traces lentos</b> vs os rápidos: o que se repete?</li>
+    <li><b>USE nos recursos</b> que o trace aponta: pool de conexões, fila, banco, dependência externa, thread pool.</li>
+  </ol>
+<pre>"A flat p50 means most requests are fine and a subset is slow, so I look
+for what that subset has in common. First, when did it start, and does it line
+up with a deploy, config change or traffic spike? Then I slice p99 by route,
+instance, version and customer. Then I jump from the p99 to example traces,
+through exemplars or by filtering slow traces, and see which span takes the
+time. Finally I check saturation on that resource: connection pool, thread
+pool, database or a downstream dependency."</pre>
+  <div class="key"><b>Armadilha:</b> pular direto para "escalo o serviço". Se a causa é um pool de conexões ou uma dependência lenta, mais réplicas pioram. (Lições 3, 4, 5)</div>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>Slow but CPU is low</h2>
+  <h3>"The service is slow, but CPU is at 20%. What could it be?"</h3>
+  <p><b>Raciocínio:</b> CPU baixa + latência alta = o tempo está <b>esperando</b>, não calculando.</p>
+  <ul>
+    <li><b>Thread pool starvation</b> no .NET: código síncrono bloqueando em I/O (<code>.Result</code>, <code>.Wait()</code>), threads presas, requisições na fila.</li>
+    <li><b>Pool de conexões esgotado</b> (banco, HTTP): requisições esperando conexão.</li>
+    <li><b>Locks</b> e contenção (banco ou em memória).</li>
+    <li><b>Dependência lenta</b>, timeouts longos e retries.</li>
+    <li><b>Pausas de GC</b> longas, rede, DNS.</li>
+  </ul>
+<pre>"Low CPU with high latency means the time is spent waiting, not computing.
+In .NET my first suspects are thread pool starvation from sync-over-async
+code, an exhausted database or HTTP connection pool, lock contention, or a slow
+downstream with long timeouts and retries. Traces show which span is waiting,
+and saturation metrics, like pool wait time or thread pool queue length,
+confirm it."</pre>
+  <div class="key"><b>Armadilha:</b> olhar só utilização. É a <b>saturação</b> (fila, espera) que mostra o gargalo. (Lição 3)</div>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Errors after a deploy</h2>
+  <h3>"Error rate jumped right after a deploy. What do you do?"</h3>
+  <p><b>Raciocínio:</b> mitigar primeiro, investigar depois. O error budget está queimando.</p>
+<pre>"First I mitigate: if the spike lines up with the deploy, I roll back or
+turn off the feature flag, because every minute burns error budget. Then I
+investigate with the data: compare errors by service.version, open traces with
+error status from the new version, and read the exception events and logs
+with the same trace ID. After that, a blameless postmortem and, if needed, a
+canary or an extra test so it doesn't happen again."</pre>
+  <div class="key"><b>Armadilha:</b> ficar debugando em produção com usuários afetados antes de reverter. (Lições 2, 8)</div>
+</section>
+
+<section>
+  <h2><span class="ic">6</span>Customer says it's slow</h2>
+  <h3>"A customer says the app is slow, but all our dashboards are green. Now what?"</h3>
+  <p><b>Raciocínio:</b> dashboards agregados escondem fatias; e medição do servidor não vê a rede nem o cliente.</p>
+<pre>"Green aggregated dashboards can hide one customer, so I first filter
+traces and latency by that customer's tenant or user ID, which is why I keep
+those as span attributes. If the server-side time is fine, the problem may be
+outside the server: network, CDN, DNS or the client itself, so I look at
+client-side or synthetic measurements. Then I check whether the SLI measures
+what the user actually feels."</pre>
+  <div class="key"><b>Armadilha:</b> responder "nossas métricas dizem que está tudo bem". O SRE book diz que alguns SLIs precisam ser medidos no cliente. (Lições 1, 8)</div>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">7</span>Tail latency at scale</h2>
+  <h3>"Why does tail latency matter more in microservices, and how do you reduce it?"</h3>
+  <p><b>Raciocínio:</b> fan-out multiplica a chance de pegar um lento; as técnicas atacam a cauda, não a média.</p>
+<pre>"With fan-out, a request waits for the slowest of its calls, so a 1% slow
+backend affects many more user requests: with 100 parallel calls, about 63%.
+To reduce it I set timeouts and retries with backoff and jitter, reduce
+fan-out and cache where I can, and for critical reads I can use hedged
+requests, sending a second request if the first is slower than the p95 and
+taking whichever answers first. And I measure the tail with histograms."</pre>
+  <div class="key"><b>Armadilha:</b> retries sem limite e sem jitter, que multiplicam a carga justamente quando o sistema está saturado. (Lição 4)</div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">8</span>Service dashboard</h2>
+  <h3>"Design the dashboard for a critical API."</h3>
+  <p><b>Raciocínio:</b> de cima para baixo, do usuário para a causa.</p>
+  <ol>
+    <li><b>Topo:</b> SLO e error budget restante, burn rate atual.</li>
+    <li><b>RED</b>: requisições/s, taxa de erro, latência p50/p95/p99 por rota, com marcações de deploy.</li>
+    <li><b>Dependências</b>: RED de cada chamada saindo (banco, APIs externas, fila).</li>
+    <li><b>USE</b>: CPU, memória, GC, thread pool, pool de conexões, profundidade de fila.</li>
+    <li><b>Links</b>: exemplars para traces, botão para logs filtrados pelo serviço.</li>
+  </ol>
+<pre>"Top to bottom, from the user to the cause. At the top, the SLO with
+remaining error budget and burn rate. Then RED per route: rate, errors and
+p50, p95, p99 latency, with deploy markers. Then the same RED for each
+dependency, like the database and external APIs. Then USE for resources: CPU,
+memory, GC, thread pool, connection pool and queue depth. And exemplars on the
+latency panels so I can jump straight to a trace."</pre>
+  <div class="key"><b>Armadilha:</b> dashboard com 80 painéis sem hierarquia. No incidente, ninguém sabe onde olhar. (Lições 3, 8)</div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Fatia (slice)</dt><dd>Subconjunto das requisições definido por atributos (rota, versão, tenant).</dd>
+    <dt>Thread pool starvation</dt><dd>Threads do pool presas esperando; requisições ficam na fila.</dd>
+    <dt>Sync-over-async</dt><dd>Bloquear código assíncrono com .Result ou .Wait().</dd>
+    <dt>Rollback</dt><dd>Voltar para a versão anterior para mitigar.</dd>
+    <dt>Feature flag</dt><dd>Chave que liga/desliga uma funcionalidade sem deploy.</dd>
+    <dt>Canary</dt><dd>Liberar a versão nova para uma pequena parte do tráfego primeiro.</dd>
+    <dt>Postmortem blameless</dt><dd>Análise do incidente focada em causas e sistema, não em culpados.</dd>
+    <dt>Synthetic monitoring</dt><dd>Requisições artificiais que medem o serviço de fora, como um usuário.</dd>
+    <dt>Jitter</dt><dd>Aleatoriedade no intervalo de retry, para não sincronizar clientes.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">p99 subiu só numa das 12 instâncias. Qual hipótese é mais provável?</p>
+    <button class="opt" data-i="0">O banco de dados está lento para todos.</button>
+    <button class="opt" data-i="1">O código novo tem um bug em todas as rotas.</button>
+    <button class="opt" data-i="2">Algo local daquela instância: GC, nó com vizinho barulhento, disco, ou ela recebeu requisições diferentes.</button>
+    <div class="why">Um problema global (banco, código) afetaria todas as instâncias. Isolado numa só aponta para o host ou para a distribuição de carga.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">Depois de um deploy, erros 500 subiram para 8%. Primeira ação?</p>
+    <button class="opt" data-i="0">Rollback ou desligar a feature flag, e depois investigar.</button>
+    <button class="opt" data-i="1">Abrir os logs e achar a causa antes de mexer em qualquer coisa.</button>
+    <button class="opt" data-i="2">Escalar o número de réplicas.</button>
+    <div class="why">Mitigar primeiro reduz o impacto e o gasto de error budget. A investigação continua com os dados já coletados.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">API .NET lenta, CPU 15%, e o trace mostra o tempo "antes" do primeiro span do handler. Suspeita mais forte?</p>
+    <button class="opt" data-i="0">Query SQL sem índice.</button>
+    <button class="opt" data-i="1">Thread pool starvation: a requisição espera uma thread livre antes de começar a rodar.</button>
+    <button class="opt" data-i="2">Serialização JSON lenta.</button>
+    <div class="why">Tempo antes do handler, com CPU baixa, indica fila esperando thread. Uma query lenta apareceria como um span de banco longo dentro do handler.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://research.google/pubs/pub40801/">Dean e Barroso: The Tail at Scale</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE Book, cap. 6 (golden signals, tail)</a></li>
+    <li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE Book, cap. 4 (SLIs medidos no cliente)</a></li>
+    <li><a href="https://prometheus.io/docs/practices/histograms/">Prometheus: Histograms and summaries</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices">Microsoft Learn: ASP.NET Core best practices (thread pool starvation)</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>Interview questions: latency, p99 and debugging scenarios</h1>
+<p class="promise">8 practical questions about latency and incident investigation, the "p99 went up, what do you do?" kind. Each with the step-by-step reasoning, a short answer to practice, and the trap that takes candidates down.</p>
+
+<section>
+  <h2><span class="ic">1</span>p99 vs average</h2>
+  <h3>"What is p99 latency, and why not just use the average?"</h3>
+  <p><b>Reasoning:</b> define it in one sentence, give a numeric example, say why the tail matters.</p>
+<pre>"p99 is the value 99% of requests are faster than, so 1 in 100 is slower.
+Latency has a long tail, and the average hides it: if 985 requests take 50 ms
+and 15 take 5 seconds, the average is about 124 ms, which matches no real
+request, while p99 shows the 5 seconds. And users make many requests: a page
+with 50 calls hits at least one p99 request about 40% of the time."</pre>
+  <div class="key"><b>Trap:</b> saying "p99 is the worst case". The worst case is max; p99 ignores the slowest 1%. (Lesson 4)</div>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>Averaging percentiles</h2>
+  <h3>"We have p99 per instance. Can we average them to get the service p99?"</h3>
+  <p><b>Reasoning:</b> no. Percentiles don't add up. You need the distribution.</p>
+<pre>"No. A percentile depends on the whole distribution, and each instance
+served a different number of requests, so the average of p99s is statistically
+meaningless. I record latency as a histogram, sum the bucket counts across
+instances, and compute the percentile at the end, for example with
+histogram_quantile over sum by le in Prometheus."</pre>
+  <div class="key"><b>Trap:</b> answering "I take the highest p99". Also wrong: an instance with 10 requests doesn't represent the service. (Lesson 4)</div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>p99 spike, p50 flat</h2>
+  <h3>"p99 went from 200 ms to 2 s, but p50 didn't change. How do you investigate?"</h3>
+  <p><b>Reasoning:</b> flat p50 = the common case is fine; a <b>slice</b> of requests is slow. The job is finding what that slice has in common.</p>
+  <ol>
+    <li><b>Scope and time:</b> when did it start? Does it match a deploy, config change, traffic spike, scheduled job?</li>
+    <li><b>Slice:</b> p99 by route, instance/pod, zone, version, tenant. Is it one instance (GC, noisy neighbor)? One route? One customer?</li>
+    <li><b>From symptom to example:</b> click a p99 exemplar or filter traces with duration &gt; 1 s; see which span takes the time.</li>
+    <li><b>Group attributes of slow traces</b> vs fast ones: what repeats?</li>
+    <li><b>USE on the resources</b> the trace points to: connection pool, queue, database, external dependency, thread pool.</li>
+  </ol>
+<pre>"A flat p50 means most requests are fine and a subset is slow, so I look
+for what that subset has in common. First, when did it start, and does it line
+up with a deploy, config change or traffic spike? Then I slice p99 by route,
+instance, version and customer. Then I jump from the p99 to example traces,
+through exemplars or by filtering slow traces, and see which span takes the
+time. Finally I check saturation on that resource: connection pool, thread
+pool, database or a downstream dependency."</pre>
+  <div class="key"><b>Trap:</b> jumping straight to "I scale the service". If the cause is a connection pool or a slow dependency, more replicas make it worse. (Lessons 3, 4, 5)</div>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>Slow but CPU is low</h2>
+  <h3>"The service is slow, but CPU is at 20%. What could it be?"</h3>
+  <p><b>Reasoning:</b> low CPU + high latency = the time is spent <b>waiting</b>, not computing.</p>
+  <ul>
+    <li><b>Thread pool starvation</b> in .NET: sync code blocking on I/O (<code>.Result</code>, <code>.Wait()</code>), threads stuck, requests queued.</li>
+    <li><b>Exhausted connection pool</b> (database, HTTP): requests waiting for a connection.</li>
+    <li><b>Locks</b> and contention (database or in memory).</li>
+    <li><b>Slow dependency</b>, long timeouts and retries.</li>
+    <li>Long <b>GC pauses</b>, network, DNS.</li>
+  </ul>
+<pre>"Low CPU with high latency means the time is spent waiting, not computing.
+In .NET my first suspects are thread pool starvation from sync-over-async
+code, an exhausted database or HTTP connection pool, lock contention, or a slow
+downstream with long timeouts and retries. Traces show which span is waiting,
+and saturation metrics, like pool wait time or thread pool queue length,
+confirm it."</pre>
+  <div class="key"><b>Trap:</b> looking only at utilization. <b>Saturation</b> (queues, waits) is what shows the bottleneck. (Lesson 3)</div>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Errors after a deploy</h2>
+  <h3>"Error rate jumped right after a deploy. What do you do?"</h3>
+  <p><b>Reasoning:</b> mitigate first, investigate later. The error budget is burning.</p>
+<pre>"First I mitigate: if the spike lines up with the deploy, I roll back or
+turn off the feature flag, because every minute burns error budget. Then I
+investigate with the data: compare errors by service.version, open traces with
+error status from the new version, and read the exception events and logs
+with the same trace ID. After that, a blameless postmortem and, if needed, a
+canary or an extra test so it doesn't happen again."</pre>
+  <div class="key"><b>Trap:</b> debugging in production with users affected before rolling back. (Lessons 2, 8)</div>
+</section>
+
+<section>
+  <h2><span class="ic">6</span>Customer says it's slow</h2>
+  <h3>"A customer says the app is slow, but all our dashboards are green. Now what?"</h3>
+  <p><b>Reasoning:</b> aggregated dashboards hide slices; and server-side measurement doesn't see the network or the client.</p>
+<pre>"Green aggregated dashboards can hide one customer, so I first filter
+traces and latency by that customer's tenant or user ID, which is why I keep
+those as span attributes. If the server-side time is fine, the problem may be
+outside the server: network, CDN, DNS or the client itself, so I look at
+client-side or synthetic measurements. Then I check whether the SLI measures
+what the user actually feels."</pre>
+  <div class="key"><b>Trap:</b> answering "our metrics say everything is fine". The SRE book says some SLIs need client-side measurement. (Lessons 1, 8)</div>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">7</span>Tail latency at scale</h2>
+  <h3>"Why does tail latency matter more in microservices, and how do you reduce it?"</h3>
+  <p><b>Reasoning:</b> fan-out multiplies the chance of hitting a slow one; the techniques target the tail, not the average.</p>
+<pre>"With fan-out, a request waits for the slowest of its calls, so a 1% slow
+backend affects many more user requests: with 100 parallel calls, about 63%.
+To reduce it I set timeouts and retries with backoff and jitter, reduce
+fan-out and cache where I can, and for critical reads I can use hedged
+requests, sending a second request if the first is slower than the p95 and
+taking whichever answers first. And I measure the tail with histograms."</pre>
+  <div class="key"><b>Trap:</b> unbounded retries without jitter, which multiply load exactly when the system is saturated. (Lesson 4)</div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">8</span>Service dashboard</h2>
+  <h3>"Design the dashboard for a critical API."</h3>
+  <p><b>Reasoning:</b> top to bottom, from the user to the cause.</p>
+  <ol>
+    <li><b>Top:</b> SLO and remaining error budget, current burn rate.</li>
+    <li><b>RED</b>: requests/s, error rate, p50/p95/p99 latency per route, with deploy markers.</li>
+    <li><b>Dependencies</b>: RED for each outgoing call (database, external APIs, queue).</li>
+    <li><b>USE</b>: CPU, memory, GC, thread pool, connection pool, queue depth.</li>
+    <li><b>Links</b>: exemplars to traces, a button to logs filtered by service.</li>
+  </ol>
+<pre>"Top to bottom, from the user to the cause. At the top, the SLO with
+remaining error budget and burn rate. Then RED per route: rate, errors and
+p50, p95, p99 latency, with deploy markers. Then the same RED for each
+dependency, like the database and external APIs. Then USE for resources: CPU,
+memory, GC, thread pool, connection pool and queue depth. And exemplars on the
+latency panels so I can jump straight to a trace."</pre>
+  <div class="key"><b>Trap:</b> a dashboard with 80 panels and no hierarchy. During an incident, nobody knows where to look. (Lessons 3, 8)</div>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Slice</dt><dd>Subset of requests defined by attributes (route, version, tenant).</dd>
+    <dt>Thread pool starvation</dt><dd>Pool threads stuck waiting; requests pile up in the queue.</dd>
+    <dt>Sync-over-async</dt><dd>Blocking async code with .Result or .Wait().</dd>
+    <dt>Rollback</dt><dd>Going back to the previous version to mitigate.</dd>
+    <dt>Feature flag</dt><dd>A switch that turns a feature on/off without a deploy.</dd>
+    <dt>Canary</dt><dd>Releasing the new version to a small share of traffic first.</dd>
+    <dt>Blameless postmortem</dt><dd>Incident analysis focused on causes and the system, not on blame.</dd>
+    <dt>Synthetic monitoring</dt><dd>Artificial requests that measure the service from the outside, like a user.</dd>
+    <dt>Jitter</dt><dd>Randomness in retry intervals, so clients don't synchronize.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">p99 went up on only one of 12 instances. Most likely hypothesis?</p>
+    <button class="opt" data-i="0">The database is slow for everyone.</button>
+    <button class="opt" data-i="1">The new code has a bug on every route.</button>
+    <button class="opt" data-i="2">Something local to that instance: GC, a node with a noisy neighbor, disk, or it got different requests.</button>
+    <div class="why">A global problem (database, code) would hit every instance. Isolated to one points at the host or the load distribution.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">After a deploy, 500 errors went up to 8%. First action?</p>
+    <button class="opt" data-i="0">Roll back or turn off the feature flag, then investigate.</button>
+    <button class="opt" data-i="1">Open the logs and find the cause before touching anything.</button>
+    <button class="opt" data-i="2">Scale up the number of replicas.</button>
+    <div class="why">Mitigating first reduces impact and error budget spend. The investigation continues with the data already collected.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">Slow .NET API, CPU 15%, and the trace shows time "before" the handler's first span. Strongest suspect?</p>
+    <button class="opt" data-i="0">A SQL query without an index.</button>
+    <button class="opt" data-i="1">Thread pool starvation: the request waits for a free thread before it starts running.</button>
+    <button class="opt" data-i="2">Slow JSON serialization.</button>
+    <div class="why">Time before the handler, with low CPU, points to a queue waiting for a thread. A slow query would show up as a long database span inside the handler.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://research.google/pubs/pub40801/">Dean and Barroso: The Tail at Scale</a> <span class="next">read next</span></li>
+    <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE Book, ch. 6 (golden signals, tail)</a></li>
+    <li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE Book, ch. 4 (client-side SLIs)</a></li>
+    <li><a href="https://prometheus.io/docs/practices/histograms/">Prometheus: Histograms and summaries</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices">Microsoft Learn: ASP.NET Core best practices (thread pool starvation)</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

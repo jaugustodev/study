@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design pattern: Singleton (and why DI replaced it)</title>
+<script type="application/json" id="lesson-meta">{"title":"Design pattern: Singleton (and why DI replaced it)","area":"Fundamentals","order":9,"status":"new","updated":"2026-11-25","title_pt":"Design pattern: Singleton (e por que a DI tomou o lugar dele)"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+
+<h1>Design pattern: Singleton (e por que a DI tomou o lugar dele)</h1>
+<p class="promise">Depois desta lição você consegue explicar o que o Singleton garante, quanto ele custa e por que apps .NET deixam o container de DI fazer isso.</p>
+
+<section class="">
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Um único gerenciador de conexão com o banco</h3>
+  <p>Um programa deve ter exatamente um objeto <code>Database</code>, compartilhado por todas as partes do programa, por exemplo para controlar o acesso a um recurso compartilhado.</p>
+</section>
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Um construtor normal sempre cria um objeto novo</h3>
+  <p>Todo <code>new Database()</code> devolve uma instância nova. Duas partes do programa acabam com dois gerenciadores. Uma variável global compartilharia, mas qualquer código poderia sobrescrever essa variável.</p>
+  <pre>var a = new Database();
+var b = new Database();
+Console.WriteLine(ReferenceEquals(a, b));   // False: two managers</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 150" role="img" aria-label="Before: each part of the program builds its own Database"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="20" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="49.5" text-anchor="middle" font-size="13" fill="#263444">Parte A</text><rect x="20" y="85" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="114.5" text-anchor="middle" font-size="13" fill="#263444">Parte B</text><rect x="400" y="20" width="220" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="510.0" y="41.0" text-anchor="middle" font-size="13" fill="#B83A31">Database #1</text><text x="510.0" y="58.0" text-anchor="middle" font-size="12" fill="#B83A31">conexão própria</text><rect x="400" y="85" width="220" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="510.0" y="106.0" text-anchor="middle" font-size="13" fill="#B83A31">Database #2</text><text x="510.0" y="123.0" text-anchor="middle" font-size="12" fill="#B83A31">conexão própria</text><line x1="170" y1="45" x2="400" y2="45" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="170" y1="110" x2="400" y2="110" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><text x="285" y="38" text-anchor="middle" font-size="12" fill="#3767A8">new Database()</text><text x="285" y="103" text-anchor="middle" font-size="12" fill="#3767A8">new Database()</text></g></svg>
+  </div>
+</section>
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <h3>Construtores não conseguem devolver o mesmo objeto duas vezes</h3>
+  <p>Uma chamada normal de construtor sempre cria um objeto novo, então a garantia precisa vir de outro lugar.</p>
+</section>
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <h3>Singleton</h3>
+  <div class="key"><b>Ideia-chave.</b> Garantir que uma classe tenha <b>uma única instância</b> e dar um <b>ponto de acesso global</b> a ela, protegido contra sobrescrita.</div>
+</section>
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>Construtor privado + método estático de criação</h3>
+  <pre>public sealed class Database
+{
+    private static readonly Database _instance = new Database();
+    private Database() { }                              // nobody else can construct it
+    public static Database Instance =&gt; _instance;      // global access point
+}</pre>
+  <p>Agora as duas partes recebem o mesmo objeto:</p>
+  <pre>var a = Database.Instance;
+var b = Database.Instance;
+Console.WriteLine(ReferenceEquals(a, b));   // True</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 150" role="img" aria-label="After: Part A and Part B reach the same Database through Instance"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="20" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="49.5" text-anchor="middle" font-size="13" fill="#263444">Parte A</text><rect x="20" y="85" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="114.5" text-anchor="middle" font-size="13" fill="#263444">Parte B</text><rect x="230" y="52" width="150" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="305.0" y="81.5" text-anchor="middle" font-size="13" fill="#5A4BD1" font-weight="600">Database.Instance</text><rect x="450" y="52" width="170" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="535.0" y="81.5" text-anchor="middle" font-size="13" fill="#5A4BD1" font-weight="600">O único Database</text><line x1="170" y1="45" x2="230" y2="70" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="170" y1="110" x2="230" y2="86" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="380" y1="77" x2="450" y2="77" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ms)"/></g></svg>
+  </div>
+  <p>Por que o campo acima é inicializado logo de cara (<i>eager</i>): uma versão preguiçosa (<i>lazy</i>) que testa null pode sofrer corrida entre duas threads. O Refactoring Guru alerta que o padrão precisa de tratamento especial em código multithread, para as threads não criarem o singleton várias vezes.</p>
+  <pre>// Lazy version, NOT thread safe
+private static Database _instance;
+public static Database Instance
+{
+    get
+    {
+        if (_instance == null)        // both threads see null
+            _instance = new Database();
+        return _instance;
+    }
+}</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Two threads both see null and both create a Database"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="20" width="130" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="85.0" y="44.5" text-anchor="middle" font-size="13" fill="#263444">Thread 1</text><rect x="20" y="160" width="130" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="85.0" y="184.5" text-anchor="middle" font-size="13" fill="#263444">Thread 2</text><rect x="230" y="20" width="190" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325.0" y="44.5" text-anchor="middle" font-size="13" fill="#263444">_instance == null ?</text><rect x="230" y="160" width="190" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325.0" y="184.5" text-anchor="middle" font-size="13" fill="#263444">_instance == null ?</text><rect x="490" y="20" width="130" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="555.0" y="44.5" text-anchor="middle" font-size="13" fill="#B83A31">new Database()</text><rect x="490" y="160" width="130" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="555.0" y="184.5" text-anchor="middle" font-size="13" fill="#B83A31">new Database()</text><line x1="150" y1="40" x2="230" y2="40" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="150" y1="180" x2="230" y2="180" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="420" y1="40" x2="490" y2="40" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="420" y1="180" x2="490" y2="180" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><text x="325" y="95" text-anchor="middle" font-size="12" fill="#B83A31">as duas leem null antes de alguma atribuir</text><text x="555" y="110" text-anchor="middle" font-size="12" fill="#B83A31">duas instâncias</text></g></svg>
+  </div>
+  <ul>
+    <li>Passos do Refactoring Guru: um campo estático privado para guardar a instância, um método estático público de criação e um construtor privado.</li>
+    <li><b>Custos:</b> viola o Single Responsibility Principle (resolve dois problemas ao mesmo tempo: instância única e acesso global) e pode mascarar um design ruim, por exemplo quando os componentes sabem demais uns dos outros.</li>
+    <li><b>No .NET:</b> a documentação de DI da Microsoft diz que, se o app precisa de comportamento singleton, deixe o container de serviços gerenciar o lifetime (<code>AddSingleton</code>); não implemente o padrão singleton você mesmo. Serviços singleton precisam ser thread safe e muitas vezes não têm estado. (A segurança entre threads da versão escrita à mão acima não é coberta por essas fontes; a inicialização <code>static readonly</code> aqui é inferência do autor.)</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Singleton</dt><dd>Uma classe limitada a uma instância, com um ponto de acesso global.</dd>
+    <dt>Ponto de acesso global</dt><dd>Um jeito conhecido (aqui, uma propriedade estática) de chegar à instância única de qualquer lugar.</dd>
+    <dt>Lifetime singleton (DI)</dt><dd>O container cria uma instância e a devolve em todo pedido.</dd>
+  </dl>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1">
+    <p class="t">Por que o Refactoring Guru diz que o Singleton viola o Single Responsibility Principle?</p>
+    <button class="opt" data-i="0">Ele usa membros estáticos, que o C# desaconselha</button>
+    <button class="opt" data-i="1">Ele resolve dois problemas: uma instância e acesso global</button>
+    <button class="opt" data-i="2">Ele não pode ser testado de jeito nenhum, nem com mocks</button>
+    <div class="why">Essa é a desvantagem citada.</div>
+  </div>
+  <div class="q" data-answer="0">
+    <p class="t">Num app ASP.NET Core você precisa de uma instância compartilhada de um serviço. O que a Microsoft recomenda?</p>
+    <button class="opt" data-i="0">Registrar com AddSingleton e deixar o container cuidar</button>
+    <button class="opt" data-i="1">Escrever o padrão singleton na mão com lock e Lazy&lt;T&gt;</button>
+    <button class="opt" data-i="2">Usar uma classe estática com os métodos do serviço</button>
+    <div class="why">A documentação de DI: deixe o container gerenciar o lifetime; não implemente o design pattern singleton.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://refactoring.guru/design-patterns/singleton" target="_blank" rel="noopener">Refactoring Guru: Singleton</a> <span class="next">ler em seguida</span> <span style="color:#677A8E">· problema, solução, prós e contras</span></li>
+    <li><a href="https://learn.microsoft.com/dotnet/core/extensions/dependency-injection/service-lifetimes" target="_blank" rel="noopener">Microsoft Learn: Service lifetimes</a> <span style="color:#677A8E">· lifetime singleton na DI</span></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+
+<h1>Design pattern: Singleton (and why DI replaced it)</h1>
+<p class="promise">After this lesson you can explain what Singleton guarantees, its costs, and why .NET apps let the DI container do it.</p>
+
+<section class="">
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>One database connection manager</h3>
+  <p>A program should have exactly one <code>Database</code> object shared by every part of the program, for example to control access to a shared resource.</p>
+</section>
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>A normal constructor always makes a new object</h3>
+  <p>Every <code>new Database()</code> returns a fresh instance. Two parts of the program end up with two managers. A global variable would share it, but any code could overwrite that variable.</p>
+  <pre>var a = new Database();
+var b = new Database();
+Console.WriteLine(ReferenceEquals(a, b));   // False: two managers</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 150" role="img" aria-label="Before: each part of the program builds its own Database"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="20" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="49.5" text-anchor="middle" font-size="13" fill="#263444">Part A</text><rect x="20" y="85" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="114.5" text-anchor="middle" font-size="13" fill="#263444">Part B</text><rect x="400" y="20" width="220" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="510.0" y="41.0" text-anchor="middle" font-size="13" fill="#B83A31">Database #1</text><text x="510.0" y="58.0" text-anchor="middle" font-size="12" fill="#B83A31">own connection</text><rect x="400" y="85" width="220" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="510.0" y="106.0" text-anchor="middle" font-size="13" fill="#B83A31">Database #2</text><text x="510.0" y="123.0" text-anchor="middle" font-size="12" fill="#B83A31">own connection</text><line x1="170" y1="45" x2="400" y2="45" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="170" y1="110" x2="400" y2="110" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><text x="285" y="38" text-anchor="middle" font-size="12" fill="#3767A8">new Database()</text><text x="285" y="103" text-anchor="middle" font-size="12" fill="#3767A8">new Database()</text></g></svg>
+  </div>
+</section>
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <h3>Constructors cannot return the same object twice</h3>
+  <p>A regular constructor call always creates a new object, so the guarantee must come from somewhere else.</p>
+</section>
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <h3>Singleton</h3>
+  <div class="key"><b>Key idea.</b> Ensure a class has a <b>single instance</b> and give a <b>global access point</b> to it, protected from being overwritten.</div>
+</section>
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>Private constructor + static creation method</h3>
+  
+  <pre>public sealed class Database
+{
+    private static readonly Database _instance = new Database();
+    private Database() { }                              // nobody else can construct it
+    public static Database Instance =&gt; _instance;      // global access point
+}</pre>
+  <p>Both parts now get the same object:</p>
+  <pre>var a = Database.Instance;
+var b = Database.Instance;
+Console.WriteLine(ReferenceEquals(a, b));   // True</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 150" role="img" aria-label="After: Part A and Part B reach the same Database through Instance"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="20" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="49.5" text-anchor="middle" font-size="13" fill="#263444">Part A</text><rect x="20" y="85" width="150" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95.0" y="114.5" text-anchor="middle" font-size="13" fill="#263444">Part B</text><rect x="230" y="52" width="150" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="305.0" y="81.5" text-anchor="middle" font-size="13" fill="#5A4BD1" font-weight="600">Database.Instance</text><rect x="450" y="52" width="170" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="535.0" y="81.5" text-anchor="middle" font-size="13" fill="#5A4BD1" font-weight="600">The one Database</text><line x1="170" y1="45" x2="230" y2="70" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="170" y1="110" x2="230" y2="86" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="380" y1="77" x2="450" y2="77" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ms)"/></g></svg>
+  </div>
+  <p>Why the field above is initialised eagerly: a lazy version that checks for null can be raced by two threads. Refactoring Guru warns the pattern needs special treatment in multithreaded code so threads do not create the singleton several times.</p>
+  <pre>// Lazy version, NOT thread safe
+private static Database _instance;
+public static Database Instance
+{
+    get
+    {
+        if (_instance == null)        // both threads see null
+            _instance = new Database();
+        return _instance;
+    }
+}</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Two threads both see null and both create a Database"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="20" width="130" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="85.0" y="44.5" text-anchor="middle" font-size="13" fill="#263444">Thread 1</text><rect x="20" y="160" width="130" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="85.0" y="184.5" text-anchor="middle" font-size="13" fill="#263444">Thread 2</text><rect x="230" y="20" width="190" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325.0" y="44.5" text-anchor="middle" font-size="13" fill="#263444">_instance == null ?</text><rect x="230" y="160" width="190" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="325.0" y="184.5" text-anchor="middle" font-size="13" fill="#263444">_instance == null ?</text><rect x="490" y="20" width="130" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="555.0" y="44.5" text-anchor="middle" font-size="13" fill="#B83A31">new Database()</text><rect x="490" y="160" width="130" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="555.0" y="184.5" text-anchor="middle" font-size="13" fill="#B83A31">new Database()</text><line x1="150" y1="40" x2="230" y2="40" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="150" y1="180" x2="230" y2="180" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="420" y1="40" x2="490" y2="40" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="420" y1="180" x2="490" y2="180" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><text x="325" y="95" text-anchor="middle" font-size="12" fill="#B83A31">both read null before either assigns</text><text x="555" y="110" text-anchor="middle" font-size="12" fill="#B83A31">two instances</text></g></svg>
+  </div>
+  <ul>
+    <li>Steps from Refactoring Guru: a private static field to store the instance, a public static creation method, and a private constructor.</li>
+    <li><b>Costs:</b> it violates the Single Responsibility Principle (it solves two problems at once: single instance and global access), and it can mask bad design, for example when components know too much about each other.</li>
+    <li><b>In .NET:</b> Microsoft's DI docs say that if the app needs singleton behaviour, let the service container manage the lifetime (<code>AddSingleton</code>); don't implement the singleton pattern yourself. Singleton services must be thread safe and are often stateless. (Thread-safety of the hand-written version above is not covered by these sources; the <code>static readonly</code> initialisation here is the author's inference.)</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Singleton</dt><dd>A class restricted to one instance with a global access point.</dd>
+    <dt>Global access point</dt><dd>A well-known way (here a static property) to reach the single instance from anywhere.</dd>
+    <dt>Singleton lifetime (DI)</dt><dd>The container creates one instance and returns it for every request.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">Why does Refactoring Guru say Singleton violates the Single Responsibility Principle?</p>
+    <button class="opt" data-i="0">It uses static members, which C# discourages</button>
+    <button class="opt" data-i="1">It does two jobs: one instance and global access</button>
+    <button class="opt" data-i="2">It cannot be tested in any way, not even with mocks</button>
+    <div class="why">That is the stated con.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">In an ASP.NET Core app you need one shared service instance. What does Microsoft recommend?</p>
+    <button class="opt" data-i="0">Register it with AddSingleton and let the container manage it</button>
+    <button class="opt" data-i="1">Hand-write the singleton pattern with a lock and Lazy&lt;T&gt;</button>
+    <button class="opt" data-i="2">Use a static class that holds the service methods</button>
+    <div class="why">The DI docs: let the container manage the lifetime; don't implement the singleton design pattern.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://refactoring.guru/design-patterns/singleton" target="_blank" rel="noopener">Refactoring Guru: Singleton</a> <span class="next">read next</span> <span style="color:#677A8E">· problem, solution, pros and cons</span></li>
+    <li><a href="https://learn.microsoft.com/dotnet/core/extensions/dependency-injection/service-lifetimes" target="_blank" rel="noopener">Microsoft Learn: Service lifetimes</a> <span style="color:#677A8E">· singleton lifetime in DI</span></li>
+  </ul>
+</section>
+
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

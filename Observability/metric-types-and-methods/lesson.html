@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metric types and the RED, USE and Golden Signals methods</title>
+<script type="application/json" id="lesson-meta">{"title":"Metric types and the RED, USE and Golden Signals methods","title_pt":"Tipos de métrica e os métodos RED, USE e Golden Signals","area":"Observability","group":"2. Metrics and latency","group_pt":"2. Métricas e latência","order":3,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>Tipos de métrica e os métodos RED, USE e Golden Signals</h1>
+<p class="promise">No fim você escolhe entre counter, gauge e histograma sem errar, calcula o custo de cardinalidade de uma métrica, e sabe quais métricas criar num serviço usando RED, USE e os quatro golden signals.</p>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Instrumentar o payment-service do zero</h3>
+  <p>O <code>payment-service</code> roda 20 réplicas e processa ~500 pagamentos por segundo. Um colega cria as primeiras métricas assim:</p>
+  <ul>
+    <li><code>payments_now</code>: um <b>gauge</b> com "quantos pagamentos processei desde a última coleta" (o código zera a cada 15 s).</li>
+    <li><code>payment_avg_latency_ms</code>: um <b>gauge</b> com a latência média calculada na réplica.</li>
+    <li>Labels: <code>provider</code>, <code>status</code> e <code>user_id</code>.</li>
+  </ul>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <ul>
+    <li><b>Contagem errada.</b> O Prometheus coleta a cada 15 s, mas se uma coleta falhar ou atrasar, o valor zerado perde pagamentos para sempre. E se dois coletores leem, cada um vê metade.</li>
+    <li><b>Média que não soma.</b> No dashboard, alguém faz <code>avg(payment_avg_latency_ms)</code> das 20 réplicas. Uma réplica com 10 requisições a 5 s pesa igual a uma com 10.000 a 50 ms. O número não significa nada. E não dá para tirar p99 de uma média.</li>
+    <li><b>Conta do vendor explode.</b> <code>user_id</code> tem 2 milhões de valores. Cada combinação de labels é uma série temporal: 2.000.000 × 5 providers × 4 status = 40 milhões de séries. O Prometheus fica sem memória; na Datadog, isso vira custom metrics cobradas.</li>
+    <li><b>Dashboard com 80 painéis.</b> Sem um método, o time cria uma métrica para tudo e ninguém sabe qual olhar no incidente.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>Cada tipo de métrica tem uma <b>semântica de agregação</b>: como ela pode ser somada entre réplicas e no tempo. Usar o tipo errado faz a matemática do backend mentir.</p>
+  <div class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-label="Counter sobe sempre e zera no restart; rate continua correto">
+      <g font-family="Onest,sans-serif" font-size="12">
+        <line x1="40" y1="140" x2="660" y2="140" stroke="#CBD3DB"/>
+        <line x1="40" y1="20" x2="40" y2="140" stroke="#CBD3DB"/>
+        <path d="M40 130 L140 110 L240 88 L340 62 L360 135 L460 112 L560 90 L660 66" stroke="#3767A8" stroke-width="2" fill="none"/>
+        <text x="350" y="155" fill="#B83A31" text-anchor="middle">restart: counter volta a 0</text>
+        <text x="60" y="35" fill="#263444">counter total (só sobe)</text>
+        <text x="470" y="45" fill="#5B4630">rate() detecta o reset e</text>
+        <text x="470" y="60" fill="#5B4630">continua dando ~500/s</text>
+      </g>
+    </svg>
+  </div>
+  <p>Um <b>counter</b> é cumulativo e só sobe (ou volta a zero no restart). O backend calcula a taxa por diferença entre dois pontos, então uma coleta perdida não perde dados, e o reset é detectado. Uma <b>média</b> já agregada não pode ser reagregada; um <b>histograma</b> guarda contagens por faixa (buckets), que podem ser somadas entre réplicas, e daí sai qualquer percentil.</p>
+  <p>E <b>cardinalidade</b> é multiplicação: séries = produto do número de valores de cada label. Um único label com valores ilimitados (user_id, order_id, URL com ID) explode tudo. A doc do Prometheus resume: performance quase sempre se resume a cardinalidade de labels.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>Tipos de métrica</b>: <b>counter</b> (só sobe: requisições, erros), <b>gauge</b> (sobe e desce: fila, memória, conexões abertas), <b>histograma</b> (distribuição em buckets: latência, tamanho). O Prometheus ainda tem <b>summary</b> (percentis calculados no cliente, não agregáveis).</div>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">OpenTelemetry</th><th align="left" style="padding:6px">Prometheus</th><th align="left" style="padding:6px">Use para</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Counter (+ assíncrono)</td><td style="padding:6px">counter (<code>_total</code>)</td><td style="padding:6px">requisições, erros, bytes enviados</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">UpDownCounter (+ assíncrono)</td><td style="padding:6px">gauge</td><td style="padding:6px">itens na fila, requisições em andamento</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Gauge (+ assíncrono)</td><td style="padding:6px">gauge</td><td style="padding:6px">valor lido no momento: temperatura, uso de CPU</td></tr>
+    <tr><td style="padding:6px">Histogram</td><td style="padding:6px">histogram (<code>_bucket</code>, <code>_sum</code>, <code>_count</code>)</td><td style="padding:6px">latência, tamanho de payload</td></tr>
+  </table>
+  <p>"Assíncrono" (observable) significa que o SDK chama uma função sua no momento da coleta, em vez de você registrar cada evento. A doc do Prometheus é direta: não use counter para um valor que pode diminuir.</p>
+  <h3>Os métodos: que métricas criar</h3>
+  <ul>
+    <li><b>RED</b> (Tom Wilkie), para <b>serviços</b>: <b>R</b>ate (requisições/s), <b>E</b>rrors (quantas falham), <b>D</b>uration (quanto tempo levam, como distribuição).</li>
+    <li><b>USE</b> (Brendan Gregg), para <b>recursos</b>: "para cada recurso, verifique <b>U</b>tilization, <b>S</b>aturation e <b>E</b>rrors". Utilização = tempo ocupado; saturação = trabalho extra que ele não consegue atender, geralmente em fila; erros = contagem de eventos de erro.</li>
+    <li><b>Four golden signals</b> (Google SRE): <b>latency</b>, <b>traffic</b>, <b>errors</b>, <b>saturation</b>. É o RED mais saturação. O livro diz: se você só puder medir quatro métricas do sistema voltado ao usuário, meça essas.</li>
+  </ul>
+  <p>Wilkie resume: RED olha os usuários, USE olha as máquinas. Na prática, RED acha o sintoma e USE acha o recurso saturado.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>As métricas certas no payment-service (.NET)</h3>
+<pre>using System.Diagnostics.Metrics;
+
+public class PaymentMetrics
+{
+    private readonly Counter&lt;long&gt; _processed;
+    private readonly Histogram&lt;double&gt; _duration;
+
+    public PaymentMetrics(IMeterFactory meterFactory, PaymentQueue queue)
+    {
+        var meter = meterFactory.Create("Shop.Payments");
+        _processed = meter.CreateCounter&lt;long&gt;("payments.processed",
+            unit: "{payment}", description: "Payments processed");
+        _duration = meter.CreateHistogram&lt;double&gt;("payments.duration",
+            unit: "s", description: "Time to process a payment");
+        meter.CreateObservableGauge("payments.queue.depth",
+            () =&gt; queue.Count, unit: "{payment}");   // lido na coleta
+    }
+
+    public void Record(string provider, string outcome, double seconds)
+    {
+        var tags = new TagList { { "payment.provider", provider }, { "outcome", outcome } };
+        _processed.Add(1, tags);           // R e E: taxa e erros saem daqui
+        _duration.Record(seconds, tags);   // D: distribuição, p50/p95/p99
+    }
+}</pre>
+  <ul>
+    <li><b>Counter</b> em vez do gauge que zera: remove a contagem perdida. Taxa: <code>rate(payments_processed_total[5m])</code>. Taxa de erro: o mesmo filtrado por <code>outcome="error"</code> dividido pelo total.</li>
+    <li><b>Histograma</b> em vez da média: remove a média que não soma. p99 das 20 réplicas: <code>histogram_quantile(0.99, sum by (le) (rate(payments_duration_seconds_bucket[5m])))</code>.</li>
+    <li><b>Labels de baixa cardinalidade</b>: <code>provider</code> (5) × <code>outcome</code> (2) × 20 pods = 200 séries por métrica, em vez de 40 milhões. <code>user_id</code> vai para o span. Remove a explosão de custo. O SDK do OpenTelemetry tem um limite padrão de 2.000 combinações por métrica; o que passa vai para uma série com <code>otel.metric.overflow=true</code>.</li>
+    <li><b>Um método</b>: dashboard do serviço = RED por rota + USE dos recursos críticos. Remove os 80 painéis.</li>
+  </ul>
+  <h3>RED e USE aplicados</h3>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Alvo</th><th align="left" style="padding:6px">Métrica</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">RED: payment-service</td><td style="padding:6px">Rate 500/s · Errors 0,4% · Duration p50 80 ms, p99 900 ms</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">USE: pool de conexões do banco</td><td style="padding:6px">Utilization 100% das 50 conexões · Saturation 120 requisições esperando conexão · Errors 30 timeouts/min</td></tr>
+    <tr><td style="padding:6px">USE: CPU</td><td style="padding:6px">Utilization 45% · Saturation run queue 0 · Errors 0</td></tr>
+  </table>
+  <p>Leitura: o RED mostra p99 alto (sintoma); o USE mostra o pool de conexões saturado (causa). A CPU está ok, então mais réplicas não resolvem; aumentar o pool ou reduzir o tempo de cada query resolve.</p>
+  <div class="key"><b>Saturação é o sinal adiantado.</b> O SRE book diz que muitos sistemas degradam antes de 100% de utilização, e que subida de latência costuma ser o primeiro sinal de saturação. Meça filas e esperas, não só "% de uso".</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como falar na entrevista</h2>
+  <p>"What metrics would you add to a new service?"</p>
+<pre>"I start with RED for the service itself: request rate, error rate, and
+duration as a histogram, so I get p50, p95 and p99 per route. Then USE for
+the resources it depends on: utilization, saturation and errors for CPU,
+memory, the database connection pool and any queue. Together that covers
+Google's four golden signals: latency, traffic, errors and saturation.
+
+I keep labels low-cardinality, like route, status code or provider, never
+user IDs, because every label combination is a new time series and that's
+what blows up memory and cost. High-cardinality data goes on spans."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Counter</dt><dd>Métrica cumulativa que só sobe (ou zera no restart); consulta-se a taxa.</dd>
+    <dt>Gauge</dt><dd>Valor atual que sobe e desce. <span class="avoid">Evite usar para contagens.</span></dd>
+    <dt>UpDownCounter</dt><dd>Instrumento OTel que soma e subtrai (itens em fila).</dd>
+    <dt>Histograma</dt><dd>Contagens por faixa de valor (buckets) + soma + total; agregável; dá percentis.</dd>
+    <dt>Summary</dt><dd>Percentis calculados no cliente (Prometheus); não dá para agregar entre réplicas.</dd>
+    <dt>Label / atributo / tag</dt><dd>Dimensão de uma métrica (route, status). Cada combinação é uma série.</dd>
+    <dt>Série temporal</dt><dd>Sequência de valores de uma métrica com um conjunto fixo de labels.</dd>
+    <dt>Explosão de cardinalidade</dt><dd>Crescimento descontrolado de séries por labels ilimitados.</dd>
+    <dt>RED</dt><dd>Rate, Errors, Duration: para serviços.</dd>
+    <dt>USE</dt><dd>Utilization, Saturation, Errors: para recursos.</dd>
+    <dt>Golden signals</dt><dd>Latency, traffic, errors, saturation (Google SRE).</dd>
+    <dt>Saturação</dt><dd>Trabalho que o recurso não consegue atender, geralmente em fila.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">Você quer medir "jobs atualmente na fila". Qual instrumento?</p>
+    <button class="opt" data-i="0">Counter, porque conta jobs.</button>
+    <button class="opt" data-i="1">Histograma.</button>
+    <button class="opt" data-i="2">UpDownCounter ou gauge, porque o valor sobe e desce.</button>
+    <div class="why">Jobs entram e saem; o valor diminui. Counter só sobe, então daria um número que nunca reflete o tamanho atual.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">Uma métrica tem labels <code>route</code> (30 valores), <code>status</code> (6) e roda em 10 pods. Alguém propõe adicionar <code>customer_id</code> (50.000). O que acontece?</p>
+    <button class="opt" data-i="0">Passa de ~1.800 séries para ~90 milhões; custo e memória explodem.</button>
+    <button class="opt" data-i="1">Nada muda, labels são grátis.</button>
+    <button class="opt" data-i="2">Só aumenta o tamanho de cada ponto.</button>
+    <div class="why">30 × 6 × 10 = 1.800. Multiplicado por 50.000 = 90 milhões de séries. customer_id deve ir para spans ou logs.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">RED mostra p99 subindo de 200 ms para 3 s. CPU está em 30%. Qual o próximo passo mais útil?</p>
+    <button class="opt" data-i="0">Escalar horizontalmente, dobrando as réplicas.</button>
+    <button class="opt" data-i="1">Olhar USE dos outros recursos (pool de conexões, fila, banco) para achar o saturado.</button>
+    <button class="opt" data-i="2">Trocar o p99 pela média, que está estável.</button>
+    <div class="why">CPU baixa com latência alta costuma ser espera: pool, lock, dependência lenta. USE em cada recurso mostra onde há saturação.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/metrics/">OpenTelemetry: Metrics (instrumentos, views, limite de cardinalidade)</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://prometheus.io/docs/concepts/metric_types/">Prometheus: Metric types</a></li>
+    <li><a href="https://grafana.com/blog/the-red-method-how-to-instrument-your-services/">Tom Wilkie: The RED Method</a></li>
+    <li><a href="https://www.brendangregg.com/usemethod.html">Brendan Gregg: The USE Method</a></li>
+    <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE Book, cap. 6 (four golden signals)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-otlp-example">Microsoft Learn: exemplo OTLP com Meter</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>Metric types and the RED, USE and Golden Signals methods</h1>
+<p class="promise">By the end you pick between counter, gauge and histogram without mistakes, compute a metric's cardinality cost, and know which metrics to create for a service using RED, USE and the four golden signals.</p>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>Instrumenting payment-service from scratch</h3>
+  <p><code>payment-service</code> runs 20 replicas and processes ~500 payments per second. A teammate creates the first metrics like this:</p>
+  <ul>
+    <li><code>payments_now</code>: a <b>gauge</b> with "how many payments since the last scrape" (the code resets it every 15 s).</li>
+    <li><code>payment_avg_latency_ms</code>: a <b>gauge</b> with the average latency computed on the replica.</li>
+    <li>Labels: <code>provider</code>, <code>status</code> and <code>user_id</code>.</li>
+  </ul>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <ul>
+    <li><b>Wrong counts.</b> Prometheus scrapes every 15 s, but if one scrape fails or is late, the reset value loses payments forever. And if two scrapers read it, each sees half.</li>
+    <li><b>An average that doesn't add up.</b> On the dashboard someone does <code>avg(payment_avg_latency_ms)</code> over 20 replicas. A replica with 10 requests at 5 s weighs the same as one with 10,000 at 50 ms. The number means nothing. And you can't get a p99 out of an average.</li>
+    <li><b>The vendor bill explodes.</b> <code>user_id</code> has 2 million values. Every label combination is a time series: 2,000,000 × 5 providers × 4 statuses = 40 million series. Prometheus runs out of memory; on Datadog these become billed custom metrics.</li>
+    <li><b>A dashboard with 80 panels.</b> Without a method, the team creates a metric for everything and nobody knows which one to look at during an incident.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p>Each metric type has <b>aggregation semantics</b>: how it can be summed across replicas and over time. Using the wrong type makes the backend math lie.</p>
+  <div class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-label="Counter always goes up and resets on restart; rate stays correct">
+      <g font-family="Onest,sans-serif" font-size="12">
+        <line x1="40" y1="140" x2="660" y2="140" stroke="#CBD3DB"/>
+        <line x1="40" y1="20" x2="40" y2="140" stroke="#CBD3DB"/>
+        <path d="M40 130 L140 110 L240 88 L340 62 L360 135 L460 112 L560 90 L660 66" stroke="#3767A8" stroke-width="2" fill="none"/>
+        <text x="350" y="155" fill="#B83A31" text-anchor="middle">restart: counter goes back to 0</text>
+        <text x="60" y="35" fill="#263444">total counter (only goes up)</text>
+        <text x="470" y="45" fill="#5B4630">rate() detects the reset and</text>
+        <text x="470" y="60" fill="#5B4630">still reports ~500/s</text>
+      </g>
+    </svg>
+  </div>
+  <p>A <b>counter</b> is cumulative and only goes up (or back to zero on restart). The backend computes the rate from the difference between two points, so a missed scrape loses no data, and resets are detected. An already-aggregated <b>average</b> can't be re-aggregated; a <b>histogram</b> keeps counts per range (buckets), which can be summed across replicas, and any percentile comes out of that.</p>
+  <p>And <b>cardinality</b> is multiplication: series = product of the number of values of each label. One label with unbounded values (user_id, order_id, a URL with an ID) blows everything up. The Prometheus docs sum it up: performance almost always comes down to label cardinality.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>Metric types</b>: <b>counter</b> (only goes up: requests, errors), <b>gauge</b> (up and down: queue, memory, open connections), <b>histogram</b> (distribution in buckets: latency, size). Prometheus also has <b>summary</b> (percentiles computed on the client, not aggregatable).</div>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">OpenTelemetry</th><th align="left" style="padding:6px">Prometheus</th><th align="left" style="padding:6px">Use for</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Counter (+ async)</td><td style="padding:6px">counter (<code>_total</code>)</td><td style="padding:6px">requests, errors, bytes sent</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">UpDownCounter (+ async)</td><td style="padding:6px">gauge</td><td style="padding:6px">items in a queue, in-flight requests</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">Gauge (+ async)</td><td style="padding:6px">gauge</td><td style="padding:6px">value read at the moment: temperature, CPU usage</td></tr>
+    <tr><td style="padding:6px">Histogram</td><td style="padding:6px">histogram (<code>_bucket</code>, <code>_sum</code>, <code>_count</code>)</td><td style="padding:6px">latency, payload size</td></tr>
+  </table>
+  <p>"Asynchronous" (observable) means the SDK calls a function of yours at collection time, instead of you recording each event. The Prometheus docs are blunt: don't use a counter for a value that can decrease.</p>
+  <h3>The methods: which metrics to create</h3>
+  <ul>
+    <li><b>RED</b> (Tom Wilkie), for <b>services</b>: <b>R</b>ate (requests/s), <b>E</b>rrors (how many fail), <b>D</b>uration (how long they take, as a distribution).</li>
+    <li><b>USE</b> (Brendan Gregg), for <b>resources</b>: "for every resource, check <b>U</b>tilization, <b>S</b>aturation and <b>E</b>rrors". Utilization = time busy; saturation = extra work it can't service, often queued; errors = count of error events.</li>
+    <li><b>Four golden signals</b> (Google SRE): <b>latency</b>, <b>traffic</b>, <b>errors</b>, <b>saturation</b>. It's RED plus saturation. The book says: if you can only measure four metrics of your user-facing system, measure these.</li>
+  </ul>
+  <p>Wilkie's summary: RED looks at users, USE looks at machines. In practice, RED finds the symptom and USE finds the saturated resource.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>The right metrics in payment-service (.NET)</h3>
+<pre>using System.Diagnostics.Metrics;
+
+public class PaymentMetrics
+{
+    private readonly Counter&lt;long&gt; _processed;
+    private readonly Histogram&lt;double&gt; _duration;
+
+    public PaymentMetrics(IMeterFactory meterFactory, PaymentQueue queue)
+    {
+        var meter = meterFactory.Create("Shop.Payments");
+        _processed = meter.CreateCounter&lt;long&gt;("payments.processed",
+            unit: "{payment}", description: "Payments processed");
+        _duration = meter.CreateHistogram&lt;double&gt;("payments.duration",
+            unit: "s", description: "Time to process a payment");
+        meter.CreateObservableGauge("payments.queue.depth",
+            () =&gt; queue.Count, unit: "{payment}");   // read at collection time
+    }
+
+    public void Record(string provider, string outcome, double seconds)
+    {
+        var tags = new TagList { { "payment.provider", provider }, { "outcome", outcome } };
+        _processed.Add(1, tags);           // R and E: rate and errors come from here
+        _duration.Record(seconds, tags);   // D: distribution, p50/p95/p99
+    }
+}</pre>
+  <ul>
+    <li><b>Counter</b> instead of the resetting gauge: removes the lost counts. Rate: <code>rate(payments_processed_total[5m])</code>. Error rate: the same filtered by <code>outcome="error"</code> divided by the total.</li>
+    <li><b>Histogram</b> instead of the average: removes the average that doesn't add up. p99 across 20 replicas: <code>histogram_quantile(0.99, sum by (le) (rate(payments_duration_seconds_bucket[5m])))</code>.</li>
+    <li><b>Low-cardinality labels</b>: <code>provider</code> (5) × <code>outcome</code> (2) × 20 pods = 200 series per metric, instead of 40 million. <code>user_id</code> goes on the span. Removes the cost explosion. The OpenTelemetry SDK has a default limit of 2,000 combinations per metric; anything over goes into a series with <code>otel.metric.overflow=true</code>.</li>
+    <li><b>One method</b>: service dashboard = RED per route + USE for critical resources. Removes the 80 panels.</li>
+  </ul>
+  <h3>RED and USE applied</h3>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Target</th><th align="left" style="padding:6px">Metric</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">RED: payment-service</td><td style="padding:6px">Rate 500/s · Errors 0.4% · Duration p50 80 ms, p99 900 ms</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">USE: DB connection pool</td><td style="padding:6px">Utilization 100% of 50 connections · Saturation 120 requests waiting for a connection · Errors 30 timeouts/min</td></tr>
+    <tr><td style="padding:6px">USE: CPU</td><td style="padding:6px">Utilization 45% · Saturation run queue 0 · Errors 0</td></tr>
+  </table>
+  <p>Reading it: RED shows a high p99 (symptom); USE shows the connection pool saturated (cause). CPU is fine, so more replicas won't help; a bigger pool or faster queries will.</p>
+  <div class="key"><b>Saturation is the leading signal.</b> The SRE book says many systems degrade before 100% utilization, and that rising latency is often the first sign of saturation. Measure queues and waits, not just "% used".</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to say it in an interview</h2>
+  <p>"What metrics would you add to a new service?"</p>
+<pre>"I start with RED for the service itself: request rate, error rate, and
+duration as a histogram, so I get p50, p95 and p99 per route. Then USE for
+the resources it depends on: utilization, saturation and errors for CPU,
+memory, the database connection pool and any queue. Together that covers
+Google's four golden signals: latency, traffic, errors and saturation.
+
+I keep labels low-cardinality, like route, status code or provider, never
+user IDs, because every label combination is a new time series and that's
+what blows up memory and cost. High-cardinality data goes on spans."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Counter</dt><dd>Cumulative metric that only goes up (or resets on restart); you query its rate.</dd>
+    <dt>Gauge</dt><dd>Current value that goes up and down. <span class="avoid">Avoid using it for counts.</span></dd>
+    <dt>UpDownCounter</dt><dd>OTel instrument that adds and subtracts (items in a queue).</dd>
+    <dt>Histogram</dt><dd>Counts per value range (buckets) + sum + count; aggregatable; gives percentiles.</dd>
+    <dt>Summary</dt><dd>Percentiles computed on the client (Prometheus); can't be aggregated across replicas.</dd>
+    <dt>Label / attribute / tag</dt><dd>A metric dimension (route, status). Each combination is one series.</dd>
+    <dt>Time series</dt><dd>Sequence of values of one metric with a fixed set of labels.</dd>
+    <dt>Cardinality explosion</dt><dd>Uncontrolled growth of series from unbounded labels.</dd>
+    <dt>RED</dt><dd>Rate, Errors, Duration: for services.</dd>
+    <dt>USE</dt><dd>Utilization, Saturation, Errors: for resources.</dd>
+    <dt>Golden signals</dt><dd>Latency, traffic, errors, saturation (Google SRE).</dd>
+    <dt>Saturation</dt><dd>Work a resource can't service, usually queued.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="2" data-id="q1">
+    <p class="t">You want to measure "jobs currently in the queue". Which instrument?</p>
+    <button class="opt" data-i="0">Counter, because it counts jobs.</button>
+    <button class="opt" data-i="1">Histogram.</button>
+    <button class="opt" data-i="2">UpDownCounter or gauge, because the value goes up and down.</button>
+    <div class="why">Jobs come in and go out; the value decreases. A counter only goes up, so it would never reflect the current size.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">A metric has labels <code>route</code> (30 values), <code>status</code> (6) and runs on 10 pods. Someone proposes adding <code>customer_id</code> (50,000). What happens?</p>
+    <button class="opt" data-i="0">It goes from ~1,800 series to ~90 million; cost and memory explode.</button>
+    <button class="opt" data-i="1">Nothing changes, labels are free.</button>
+    <button class="opt" data-i="2">Only the size of each data point grows.</button>
+    <div class="why">30 × 6 × 10 = 1,800. Times 50,000 = 90 million series. customer_id belongs on spans or logs.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">RED shows p99 going from 200 ms to 3 s. CPU is at 30%. What's the most useful next step?</p>
+    <button class="opt" data-i="0">Scale out by doubling replicas.</button>
+    <button class="opt" data-i="1">Check USE for the other resources (connection pool, queue, database) to find the saturated one.</button>
+    <button class="opt" data-i="2">Switch the p99 for the average, which is stable.</button>
+    <div class="why">Low CPU with high latency usually means waiting: a pool, a lock, a slow dependency. USE on each resource shows where the saturation is.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/metrics/">OpenTelemetry: Metrics (instruments, views, cardinality limit)</a> <span class="next">read next</span></li>
+    <li><a href="https://prometheus.io/docs/concepts/metric_types/">Prometheus: Metric types</a></li>
+    <li><a href="https://grafana.com/blog/the-red-method-how-to-instrument-your-services/">Tom Wilkie: The RED Method</a></li>
+    <li><a href="https://www.brendangregg.com/usemethod.html">Brendan Gregg: The USE Method</a></li>
+    <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE Book, ch. 6 (four golden signals)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-otlp-example">Microsoft Learn: OTLP example with Meter</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

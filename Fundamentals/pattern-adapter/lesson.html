@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design pattern: Adapter</title>
+<script type="application/json" id="lesson-meta">{"title":"Design pattern: Adapter","area":"Fundamentals","order":6,"status":"new","updated":"2026-11-25","title_pt":"Design pattern: Adapter"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+
+<h1>Design pattern: Adapter</h1>
+<p class="promise">Depois desta lição você consegue explicar quando embrulhar uma classe incompatível num adapter.</p>
+
+<section class="">
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Um parceiro de pagamento com outra interface</h3>
+  <p>Seu código conversa com <code>IPaymentGateway.Pay(decimal amount, string currency)</code>. O SDK de um parceiro oferece <code>PartnerClient.Charge(long cents, string isoCode)</code>. Você não pode editar o SDK.</p>
+</section>
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>As conversões vazam para todo lado</h3>
+  <p>Chamar o SDK direto significa que todo chamador converte R$ 50,00 em 5000 centavos e monta os códigos de moeda do parceiro. Quando o parceiro muda, você muda todos os chamadores.</p>
+  <pre>// OrderController
+_client.Charge((long)(order.Total * 100), "BRL");
+
+// SubscriptionJob
+_client.Charge((long)(plan.Price * 100), "BRL");
+
+// RefundService ... the same conversion, copied again</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 210" role="img" aria-label="Before: three callers each convert and call PartnerClient directly"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="15" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="115.0" y="36.0" text-anchor="middle" font-size="13" fill="#B83A31">OrderController</text><text x="115.0" y="53.0" text-anchor="middle" font-size="12" fill="#B83A31">x 100, código da moeda</text><rect x="20" y="80" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="115.0" y="101.0" text-anchor="middle" font-size="13" fill="#B83A31">SubscriptionJob</text><text x="115.0" y="118.0" text-anchor="middle" font-size="12" fill="#B83A31">x 100, código da moeda</text><rect x="20" y="145" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="115.0" y="166.0" text-anchor="middle" font-size="13" fill="#B83A31">RefundService</text><text x="115.0" y="183.0" text-anchor="middle" font-size="12" fill="#B83A31">x 100, código da moeda</text><rect x="430" y="80" width="190" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="525.0" y="101.0" text-anchor="middle" font-size="13" fill="#263444">PartnerClient</text><text x="525.0" y="118.0" text-anchor="middle" font-size="12" fill="#263444">Charge(cents, isoCode)</text><line x1="210" y1="40" x2="430" y2="98" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="210" y1="105" x2="430" y2="105" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="210" y1="170" x2="430" y2="112" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><text x="320" y="205" text-anchor="middle" font-size="12" fill="#677A8E">cada chamador repete a conversão</text></g></svg>
+  </div>
+</section>
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <h3>Duas interfaces incompatíveis se encontram sem tradutor</h3>
+  <p>Nenhum dos lados pode mudar: seu código espera um formato, a biblioteca expõe outro.</p>
+</section>
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <h3>Adapter</h3>
+  <div class="key"><b>Ideia-chave.</b> Refactoring Guru: o Adapter permite criar uma <b>classe intermediária que funciona como tradutora</b> entre seu código e uma classe legada, uma classe de terceiros ou qualquer classe com uma interface estranha.</div>
+</section>
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>Implemente a sua interface, embrulhe a deles</h3>
+  <pre>public class PartnerGatewayAdapter : IPaymentGateway
+{
+    private readonly PartnerClient _client;
+    public PartnerGatewayAdapter(PartnerClient client) { _client = client; }
+    public void Pay(decimal amount, string currency)
+        =&gt; _client.Charge((long)(amount * 100), currency);
+}</pre>
+  <p>Os chamadores agora dependem só de <code>IPaymentGateway</code>. A conversão mora num lugar só:</p>
+  <pre>public interface IPaymentGateway { void Pay(decimal amount, string currency); }
+
+IPaymentGateway gateway = new PartnerGatewayAdapter(new PartnerClient());
+gateway.Pay(50.00m, "BRL");   // the adapter calls Charge(5000, "BRL")</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 220" role="img" aria-label="After: callers use IPaymentGateway; the adapter implements it and wraps PartnerClient"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="30" width="130" height="52" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="85.0" y="60.5" text-anchor="middle" font-size="13" fill="#263444">Chamadores</text><rect x="210" y="30" width="170" height="52" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="295.0" y="52.0" text-anchor="middle" font-size="13" fill="#5A4BD1" font-weight="600">IPaymentGateway</text><text x="295.0" y="69.0" text-anchor="middle" font-size="12" fill="#5A4BD1">Pay(decimal, string)</text><rect x="210" y="140" width="170" height="52" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="295.0" y="162.0" text-anchor="middle" font-size="13" fill="#263444">PartnerGatewayAdapter</text><text x="295.0" y="179.0" text-anchor="middle" font-size="12" fill="#263444">converte valor em centavos</text><rect x="450" y="140" width="170" height="52" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="535.0" y="162.0" text-anchor="middle" font-size="13" fill="#263444">PartnerClient</text><text x="535.0" y="179.0" text-anchor="middle" font-size="12" fill="#263444">Charge(5000, "BRL")</text><line x1="150" y1="56" x2="210" y2="56" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="380" y1="166" x2="450" y2="166" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="295" y1="140" x2="295" y2="82" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ms)"/><text x="305" y="116" text-anchor="start" font-size="12" fill="#677A8E">implementa</text></g></svg>
+  </div>
+  <ul>
+    <li><b>Single Responsibility:</b> o código de conversão fica separado da regra de negócio.</li>
+    <li><b>Open/Closed:</b> um parceiro novo é um adapter novo; os clientes continuam usando a mesma interface.</li>
+    <li>Os clientes precisam usar o adapter pela interface do cliente, o que deixa você mudar ou estender adapters sem tocar no código cliente.</li>
+    <li>O Refactoring Guru lembra que ele é muito usado com um app existente, para fazer classes incompatíveis trabalharem juntas.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Adapter</dt><dd>Uma classe que implementa a interface que seu código espera e delega para uma classe incompatível.</dd>
+    <dt>Interface do cliente</dt><dd>A interface de que o seu código depende; o adapter a implementa.</dd>
+    <dt>Adaptee</dt><dd>A classe existente com a interface incompatível, aqui o PartnerClient.</dd>
+  </dl>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="0">
+    <p class="t">Uma classe de terceiros tem o comportamento certo, mas uma assinatura de método diferente, e você não pode editá-la. Qual padrão?</p>
+    <button class="opt" data-i="0">Adapter</button>
+    <button class="opt" data-i="1">Singleton</button>
+    <button class="opt" data-i="2">Factory Method</button>
+    <div class="why">O Adapter traduz entre seu código e uma classe com interface incompatível.</div>
+  </div>
+  <div class="q" data-answer="2">
+    <p class="t">Aparece um segundo parceiro. O que muda?</p>
+    <button class="opt" data-i="0">Todos os chamadores precisam ser ajustados</button>
+    <button class="opt" data-i="1">A interface IPaymentGateway ganha um método novo</button>
+    <button class="opt" data-i="2">Você adiciona mais um adapter e nada mais muda</button>
+    <div class="why">Open/Closed: adapters novos podem entrar sem quebrar o código cliente que trabalha pela interface do cliente.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://refactoring.guru/design-patterns/adapter" target="_blank" rel="noopener">Refactoring Guru: Adapter</a> <span class="next">ler em seguida</span> <span style="color:#677A8E">· quando usar, prós e contras</span></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+
+<h1>Design pattern: Adapter</h1>
+<p class="promise">After this lesson you can explain when to wrap an incompatible class in an adapter.</p>
+
+<section class="">
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>A payment partner with a different interface</h3>
+  
+  <p>Your code talks to <code>IPaymentGateway.Pay(decimal amount, string currency)</code>. A partner SDK offers <code>PartnerClient.Charge(long cents, string isoCode)</code>. You cannot edit the SDK.</p>
+</section>
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>Conversions leak everywhere</h3>
+  
+  <p>Calling the SDK directly means every caller converts R$ 50.00 into 5000 cents and builds the partner's currency codes. When the partner changes, you change every caller.</p>
+  <pre>// OrderController
+_client.Charge((long)(order.Total * 100), "BRL");
+
+// SubscriptionJob
+_client.Charge((long)(plan.Price * 100), "BRL");
+
+// RefundService ... the same conversion, copied again</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 210" role="img" aria-label="Before: three callers each convert and call PartnerClient directly"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="15" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="115.0" y="36.0" text-anchor="middle" font-size="13" fill="#B83A31">OrderController</text><text x="115.0" y="53.0" text-anchor="middle" font-size="12" fill="#B83A31">x 100, currency code</text><rect x="20" y="80" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="115.0" y="101.0" text-anchor="middle" font-size="13" fill="#B83A31">SubscriptionJob</text><text x="115.0" y="118.0" text-anchor="middle" font-size="12" fill="#B83A31">x 100, currency code</text><rect x="20" y="145" width="190" height="50" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="115.0" y="166.0" text-anchor="middle" font-size="13" fill="#B83A31">RefundService</text><text x="115.0" y="183.0" text-anchor="middle" font-size="12" fill="#B83A31">x 100, currency code</text><rect x="430" y="80" width="190" height="50" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="525.0" y="101.0" text-anchor="middle" font-size="13" fill="#263444">PartnerClient</text><text x="525.0" y="118.0" text-anchor="middle" font-size="12" fill="#263444">Charge(cents, isoCode)</text><line x1="210" y1="40" x2="430" y2="98" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="210" y1="105" x2="430" y2="105" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="210" y1="170" x2="430" y2="112" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><text x="320" y="205" text-anchor="middle" font-size="12" fill="#677A8E">every caller repeats the conversion</text></g></svg>
+  </div>
+</section>
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <h3>Two incompatible interfaces meet with no translator</h3>
+  <p>Neither side can change: your code expects one shape, the library exposes another.</p>
+</section>
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <h3>Adapter</h3>
+  
+  <div class="key"><b>Key idea.</b> Refactoring Guru: the Adapter lets you create a <b>middle-layer class that serves as a translator</b> between your code and a legacy class, a third-party class or any class with an odd interface.</div>
+</section>
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>Implement your interface, wrap theirs</h3>
+  
+  <pre>public class PartnerGatewayAdapter : IPaymentGateway
+{
+    private readonly PartnerClient _client;
+    public PartnerGatewayAdapter(PartnerClient client) { _client = client; }
+    public void Pay(decimal amount, string currency)
+        =&gt; _client.Charge((long)(amount * 100), currency);
+}</pre>
+  <p>Callers now depend only on <code>IPaymentGateway</code>. The conversion lives in one place:</p>
+  <pre>public interface IPaymentGateway { void Pay(decimal amount, string currency); }
+
+IPaymentGateway gateway = new PartnerGatewayAdapter(new PartnerClient());
+gateway.Pay(50.00m, "BRL");   // the adapter calls Charge(5000, "BRL")</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 220" role="img" aria-label="After: callers use IPaymentGateway; the adapter implements it and wraps PartnerClient"><g font-family="Onest,sans-serif"><defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3767A8"/></marker><marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C9A96E"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B83A31"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#677A8E"/></marker></defs><rect x="20" y="30" width="130" height="52" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="85.0" y="60.5" text-anchor="middle" font-size="13" fill="#263444">Callers</text><rect x="210" y="30" width="170" height="52" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="295.0" y="52.0" text-anchor="middle" font-size="13" fill="#5A4BD1" font-weight="600">IPaymentGateway</text><text x="295.0" y="69.0" text-anchor="middle" font-size="12" fill="#5A4BD1">Pay(decimal, string)</text><rect x="210" y="140" width="170" height="52" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="295.0" y="162.0" text-anchor="middle" font-size="13" fill="#263444">PartnerGatewayAdapter</text><text x="295.0" y="179.0" text-anchor="middle" font-size="12" fill="#263444">converts amount to cents</text><rect x="450" y="140" width="170" height="52" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="535.0" y="162.0" text-anchor="middle" font-size="13" fill="#263444">PartnerClient</text><text x="535.0" y="179.0" text-anchor="middle" font-size="12" fill="#263444">Charge(5000, "BRL")</text><line x1="150" y1="56" x2="210" y2="56" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="380" y1="166" x2="450" y2="166" stroke="#3767A8" stroke-width="1.5" marker-end="url(#mb)"/><line x1="295" y1="140" x2="295" y2="82" stroke="#C9A96E" stroke-width="1.5" marker-end="url(#ms)"/><text x="305" y="116" text-anchor="start" font-size="12" fill="#677A8E">implements</text></g></svg>
+  </div>
+  <ul>
+    <li><b>Single Responsibility:</b> the conversion code is separate from business logic.</li>
+    <li><b>Open/Closed:</b> a new partner is a new adapter; clients keep using the same interface.</li>
+    <li>Clients must use the adapter through the client interface, which lets you change or extend adapters without touching client code.</li>
+    <li>Refactoring Guru notes it is commonly used with an existing app to make incompatible classes work together.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Adapter</dt><dd>A class that implements the interface your code expects and delegates to an incompatible class.</dd>
+    <dt>Client interface</dt><dd>The interface your own code depends on; the adapter implements it.</dd>
+    <dt>Adaptee</dt><dd>The existing class with the incompatible interface, here PartnerClient.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="0" data-id="q1">
+    <p class="t">A third-party class has the right behaviour but a different method signature, and you cannot edit it. Which pattern?</p>
+    <button class="opt" data-i="0">Adapter</button>
+    <button class="opt" data-i="1">Singleton</button>
+    <button class="opt" data-i="2">Factory Method</button>
+    <div class="why">The Adapter translates between your code and a class with an incompatible interface.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">A second partner appears. What changes?</p>
+    <button class="opt" data-i="0">Every caller has to be updated</button>
+    <button class="opt" data-i="1">The IPaymentGateway interface gets a new method</button>
+    <button class="opt" data-i="2">You add one more adapter and nothing else changes</button>
+    <div class="why">Open/Closed: new adapters can be introduced without breaking client code that works through the client interface.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://refactoring.guru/design-patterns/adapter" target="_blank" rel="noopener">Refactoring Guru: Adapter</a> <span class="next">read next</span> <span style="color:#677A8E">· applicability, pros and cons</span></li>
+  </ul>
+</section>
+
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

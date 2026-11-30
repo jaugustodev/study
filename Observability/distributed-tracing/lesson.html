@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distributed tracing: spans, context propagation and sampling</title>
+<script type="application/json" id="lesson-meta">{"title":"Distributed tracing: spans, context propagation and sampling","title_pt":"Tracing distribuído: spans, propagação de contexto e sampling","area":"Observability","group":"3. Distributed tracing","group_pt":"3. Tracing distribuído","order":5,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>Tracing distribuído: spans, propagação de contexto e sampling</h1>
+<p class="promise">No fim você lê um trace em cascata, explica como o trace_id atravessa serviços pelo header <code>traceparent</code> (inclusive por fila), e escolhe entre head sampling e tail sampling.</p>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Um POST /checkout que leva 2,4 s</h3>
+  <p>O usuário clica em "Finalizar compra". A <code>checkout-api</code> consulta o banco, chama o <code>inventory-service</code> por HTTP, chama o <code>payment-service</code> por HTTP (que chama o provedor externo ProvX) e publica um evento <code>OrderPlaced</code> numa fila, que o <code>email-worker</code> consome para mandar o e-mail. O p99 do checkout é 2,4 s e ninguém sabe onde está o tempo.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <ul>
+    <li>Cada serviço tem seus logs e métricas, mas a <code>checkout-api</code> só sabe que "a chamada ao payment levou 1,9 s". O <code>payment-service</code> não sabe que aquela requisição veio de um checkout lento.</li>
+    <li>Você não consegue montar a linha do tempo: o que foi em sequência, o que foi em paralelo, onde houve retry.</li>
+    <li>O e-mail não chegou para um pedido. O <code>email-worker</code> processou a mensagem 10 minutos depois, num processo separado. Não há nada ligando o job ao checkout que o originou.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>Cada processo só enxerga o próprio trabalho. Para juntar os pedaços, cada serviço precisa saber "de qual requisição maior eu faço parte e quem me chamou". Essa informação tem que <b>viajar junto</b> com a chamada: no header HTTP, nos metadados gRPC, nos headers da mensagem da fila. Se um salto não passa adiante, a história se parte em dois traces.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>Tracing distribuído</b>: registrar o caminho de uma requisição pelos serviços como uma árvore de <b>spans</b> que compartilham um <b>trace_id</b>. A <b>propagação de contexto</b> leva o trace_id e o span_id do pai de um serviço para o outro.</div>
+  <div class="fig">
+    <svg viewBox="0 0 700 230" role="img" aria-label="Waterfall de um trace com spans aninhados">
+      <g font-family="Onest,sans-serif" font-size="12">
+        <text x="10" y="22" fill="#677A8E">span</text><text x="250" y="22" fill="#677A8E">0 ms</text><text x="660" y="22" fill="#677A8E" text-anchor="end">2.400 ms</text>
+        <text x="10" y="48" fill="#263444">POST /checkout (server)</text><rect x="250" y="36" width="410" height="16" rx="3" fill="#ECEAFB" stroke="#5A4BD1"/>
+        <text x="24" y="74" fill="#263444">SELECT cart (client)</text><rect x="252" y="62" width="20" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="24" y="100" fill="#263444">GET inventory (client)</text><rect x="274" y="88" width="40" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="24" y="126" fill="#263444">POST payment (client)</text><rect x="316" y="114" width="325" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="38" y="152" fill="#263444">ProvX try 1 (timeout)</text><rect x="320" y="140" width="170" height="16" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+        <text x="38" y="178" fill="#263444">ProvX try 2</text><rect x="494" y="166" width="140" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="24" y="204" fill="#263444">publish OrderPlaced (producer)</text><rect x="643" y="192" width="14" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="350" y="226" fill="#B83A31">o tempo está no retry do ProvX: 1 s de timeout + 0,8 s</text>
+      </g>
+    </svg>
+  </div>
+  <h3>Anatomia de um span (OpenTelemetry)</h3>
+  <ul>
+    <li><b>Nome</b> (ex.: <code>POST /checkout</code>), <b>início e fim</b>, <b>parent span id</b> (vazio no root span).</li>
+    <li><b>Span context</b>: trace_id, span_id, trace flags (ex.: sampled) e trace state. É a parte que se propaga.</li>
+    <li><b>Atributos</b>: chave-valor, como <code>http.request.method</code>, <code>http.route</code>, <code>http.response.status_code</code>, <code>db.system</code>. Os nomes vêm das <b>semantic conventions</b>.</li>
+    <li><b>Events</b>: log com timestamp dentro do span (ex.: exceção, "retry").</li>
+    <li><b>Links</b>: ligam a outro span com relação causal sem ser pai/filho (ex.: um job em lote que processa 50 mensagens).</li>
+    <li><b>Status</b>: Unset (padrão), Error, Ok.</li>
+    <li><b>Kind</b>: Server (recebe chamada síncrona), Client (faz chamada), Internal (padrão, sem fronteira de processo), Producer (cria um job para depois), Consumer (processa o job).</li>
+  </ul>
+  <h3>O header traceparent (W3C Trace Context)</h3>
+<pre>traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+             │  │                                │                │
+          versão  trace-id (16 bytes, 32 hex)    parent-id/span   flags (01 = sampled)
+                                                  (8 bytes, 16 hex)</pre>
+  <p>É o propagador padrão do OpenTelemetry. Existe também o <code>tracestate</code>, com pares chave-valor específicos de vendor.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>1. Propagação automática em HTTP</h3>
+  <p>Com a instrumentação do ASP.NET Core e do <code>HttpClient</code>, o .NET extrai o <code>traceparent</code> que chega (cria o span Server filho) e injeta o header nas chamadas que saem (span Client). Você não escreve nada. Remove "o payment não sabe de onde veio a chamada".</p>
+  <h3>2. Spans próprios para o trabalho que importa</h3>
+<pre>private static readonly ActivitySource Source = new("Shop.Checkout");
+
+public async Task&lt;PaymentResult&gt; ChargeAsync(Order order)
+{
+    using var activity = Source.StartActivity("ChargeProvider", ActivityKind.Client);
+    activity?.SetTag("payment.provider", order.Provider);
+    activity?.SetTag("order.id", order.Id);          // alta cardinalidade: ok em span
+    try
+    {
+        return await _provider.ChargeAsync(order);
+    }
+    catch (Exception ex)
+    {
+        activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
+        activity?.AddException(ex);   // .NET 9+; em versões antigas, use um ActivityEvent
+        throw;
+    }
+}</pre>
+  <p>No .NET, <code>ActivitySource</code> é o tracer e <code>Activity</code> é o span.</p>
+  <h3>3. Propagação manual em filas</h3>
+  <p>Fila não é HTTP; a biblioteca pode não propagar. Você injeta o contexto nos headers da mensagem (span Producer) e extrai no consumidor (span Consumer). Remove "o job do e-mail é um trace órfão":</p>
+<pre>// Producer
+var propagator = Propagators.DefaultTextMapPropagator;
+using var send = Source.StartActivity("OrderPlaced publish", ActivityKind.Producer);
+propagator.Inject(new PropagationContext(send?.Context ?? default, Baggage.Current),
+    message.Headers, (headers, key, value) =&gt; headers[key] = value);
+
+// Consumer (email-worker)
+var parent = propagator.Extract(default, message.Headers,
+    (headers, key) =&gt; headers.TryGetValue(key, out var v) ? new[] { v } : Array.Empty&lt;string&gt;());
+using var process = Source.StartActivity("OrderPlaced process", ActivityKind.Consumer,
+    parent.ActivityContext);</pre>
+  <h3>4. Sampling: guardar só parte dos traces</h3>
+  <p>Trace é caro em volume. A doc do OpenTelemetry diz que, em sistemas de alto volume, 1% ou menos pode representar bem o resto. A questão é <b>quando</b> decidir:</p>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px"></th><th align="left" style="padding:6px">Head sampling</th><th align="left" style="padding:6px">Tail sampling</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Quando decide</b></td><td style="padding:6px">No início, no root span (ex.: 5% pelo trace_id)</td><td style="padding:6px">Depois que o trace termina, vendo todos os spans</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Onde</b></td><td style="padding:6px">SDK; a decisão viaja na flag do traceparent</td><td style="padding:6px">Collector (<code>tail_sampling</code> processor)</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Prós</b></td><td style="padding:6px">Simples, barato, traces sempre completos</td><td style="padding:6px">Guarda 100% dos erros e lentos, por regra</td></tr>
+    <tr><td style="padding:6px"><b>Contras</b></td><td style="padding:6px">Não sabe se vai dar erro; pode perder o trace importante</td><td style="padding:6px">Stateful, guarda spans em memória; todos os spans do trace têm que chegar no mesmo collector</td></tr>
+  </table>
+  <p>Para o tail sampling funcionar com vários collectors, uma primeira camada usa o exporter <code>load_balancing</code> com chave por traceID, e uma segunda camada faz o tail sampling. A doc também sugere combinar: head sampling para proteger o pipeline e tail sampling depois.</p>
+<pre>processors:
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: errors
+        type: status_code
+        status_code: { status_codes: [ERROR] }
+      - name: slow
+        type: latency
+        latency: { threshold_ms: 2000 }
+      - name: baseline
+        type: probabilistic
+        probabilistic: { sampling_percentage: 5 }</pre>
+  <div class="key"><b>Cuidado:</b> métricas não devem vir de traces amostrados (o número sai errado). Métricas RED são medidas sobre 100% das requisições; traces amostrados servem para investigar.</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como falar na entrevista</h2>
+  <p>"How does distributed tracing work?"</p>
+<pre>"A trace is a tree of spans that share a trace ID. Each span is a unit of
+work with a start, an end, attributes and a status. When a service calls
+another, the instrumentation injects the trace context, the W3C traceparent
+header with the trace ID and the parent span ID, and the receiver extracts
+it and creates a child span. HTTP and gRPC get that automatically with
+OpenTelemetry; for queues I inject it into the message headers and use
+producer and consumer spans.
+
+Because traces are expensive, we sample. Head sampling decides at the start,
+which is cheap but can drop the interesting trace. Tail sampling decides in
+the collector after the trace is complete, so I can keep all errors and slow
+traces, but it's stateful and needs all spans of a trace on the same collector."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Trace</dt><dd>Árvore de spans com o mesmo trace_id.</dd>
+    <dt>Span</dt><dd>Unidade de trabalho com início, fim, atributos, eventos, status.</dd>
+    <dt>Root span</dt><dd>O primeiro span do trace, sem pai.</dd>
+    <dt>Span context</dt><dd>trace_id + span_id + flags + trace state; a parte propagada.</dd>
+    <dt>Context propagation</dt><dd>Inject no remetente, extract no receptor, por um "carrier" (headers).</dd>
+    <dt>traceparent</dt><dd>Header W3C: versão-traceid-parentid-flags.</dd>
+    <dt>Span kind</dt><dd>Server, Client, Internal, Producer, Consumer.</dd>
+    <dt>Span link</dt><dd>Ligação causal entre spans sem relação pai-filho.</dd>
+    <dt>Waterfall</dt><dd>Visualização do trace em barras no tempo.</dd>
+    <dt>Head sampling</dt><dd>Decisão de amostrar no início do trace.</dd>
+    <dt>Tail sampling</dt><dd>Decisão depois do trace completo, normalmente no collector.</dd>
+    <dt>ActivitySource / Activity</dt><dd>Tracer e span no .NET.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">O trace do checkout aparece separado do trace do worker que consome a fila. Causa mais provável?</p>
+    <button class="opt" data-i="0">O sampling está em 100%.</button>
+    <button class="opt" data-i="1">O contexto não foi injetado nos headers da mensagem, então o consumidor começou um trace novo.</button>
+    <button class="opt" data-i="2">O worker usa outro banco de dados.</button>
+    <div class="why">Sem propagação, o consumidor não sabe o trace_id do pai e cria um root span novo.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">Você quer guardar todos os traces com erro e só 2% dos bem-sucedidos. Qual sampling?</p>
+    <button class="opt" data-i="0">Head sampling de 2% no SDK.</button>
+    <button class="opt" data-i="1">Nenhum; guardar tudo.</button>
+    <button class="opt" data-i="2">Tail sampling no collector, com uma política por status de erro e uma probabilística de 2%.</button>
+    <div class="why">Só no fim do trace se sabe se houve erro. Head sampling decide antes, então perderia 98% dos erros.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">No header <code>00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01</code>, o que é <code>b7ad6b7169203331</code>?</p>
+    <button class="opt" data-i="0">O span id do chamador (parent-id).</button>
+    <button class="opt" data-i="1">O trace id.</button>
+    <button class="opt" data-i="2">A versão do protocolo.</button>
+    <div class="why">Formato: versão (00) - trace-id (32 hex) - parent-id (16 hex) - flags (01 = sampled).</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry: Traces (span, kind, status, links)</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry: Context propagation</a></li>
+    <li><a href="https://www.w3.org/TR/trace-context/">W3C: Trace Context</a></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/sampling/">OpenTelemetry: Sampling</a></li>
+    <li><a href="https://opentelemetry.io/docs/collector/deploy/gateway/">OpenTelemetry: Collector gateway (load_balancing + tail sampling)</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>Distributed tracing: spans, context propagation and sampling</h1>
+<p class="promise">By the end you can read a waterfall trace, explain how the trace_id crosses services through the <code>traceparent</code> header (including through a queue), and choose between head and tail sampling.</p>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>A POST /checkout that takes 2.4 s</h3>
+  <p>The user clicks "Place order". <code>checkout-api</code> queries the database, calls <code>inventory-service</code> over HTTP, calls <code>payment-service</code> over HTTP (which calls the external provider ProvX) and publishes an <code>OrderPlaced</code> event to a queue, which <code>email-worker</code> consumes to send the email. Checkout p99 is 2.4 s and nobody knows where the time goes.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <ul>
+    <li>Each service has its own logs and metrics, but <code>checkout-api</code> only knows "the payment call took 1.9 s". <code>payment-service</code> doesn't know that request came from a slow checkout.</li>
+    <li>You can't build the timeline: what ran in sequence, what in parallel, where a retry happened.</li>
+    <li>One order's email never arrived. <code>email-worker</code> processed the message 10 minutes later, in a separate process. Nothing links the job to the checkout that created it.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p>Each process only sees its own work. To join the pieces, each service needs to know "which bigger request am I part of, and who called me". That information has to <b>travel with</b> the call: in the HTTP header, in gRPC metadata, in the queue message headers. If one hop doesn't pass it on, the story splits into two traces.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>Distributed tracing</b>: recording a request's path through services as a tree of <b>spans</b> that share a <b>trace_id</b>. <b>Context propagation</b> carries the trace_id and the parent's span_id from one service to the next.</div>
+  <div class="fig">
+    <svg viewBox="0 0 700 230" role="img" aria-label="Waterfall of a trace with nested spans">
+      <g font-family="Onest,sans-serif" font-size="12">
+        <text x="10" y="22" fill="#677A8E">span</text><text x="250" y="22" fill="#677A8E">0 ms</text><text x="660" y="22" fill="#677A8E" text-anchor="end">2,400 ms</text>
+        <text x="10" y="48" fill="#263444">POST /checkout (server)</text><rect x="250" y="36" width="410" height="16" rx="3" fill="#ECEAFB" stroke="#5A4BD1"/>
+        <text x="24" y="74" fill="#263444">SELECT cart (client)</text><rect x="252" y="62" width="20" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="24" y="100" fill="#263444">GET inventory (client)</text><rect x="274" y="88" width="40" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="24" y="126" fill="#263444">POST payment (client)</text><rect x="316" y="114" width="325" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="38" y="152" fill="#263444">ProvX try 1 (timeout)</text><rect x="320" y="140" width="170" height="16" rx="3" fill="#FBE6E3" stroke="#B83A31"/>
+        <text x="38" y="178" fill="#263444">ProvX try 2</text><rect x="494" y="166" width="140" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="24" y="204" fill="#263444">publish OrderPlaced (producer)</text><rect x="643" y="192" width="14" height="16" rx="3" fill="#fff" stroke="#CBD3DB"/>
+        <text x="350" y="226" fill="#B83A31">the time is in the ProvX retry: 1 s timeout + 0.8 s</text>
+      </g>
+    </svg>
+  </div>
+  <h3>Anatomy of a span (OpenTelemetry)</h3>
+  <ul>
+    <li><b>Name</b> (e.g. <code>POST /checkout</code>), <b>start and end</b>, <b>parent span id</b> (empty on the root span).</li>
+    <li><b>Span context</b>: trace_id, span_id, trace flags (e.g. sampled) and trace state. This is the part that propagates.</li>
+    <li><b>Attributes</b>: key-value, like <code>http.request.method</code>, <code>http.route</code>, <code>http.response.status_code</code>, <code>db.system</code>. Names come from the <b>semantic conventions</b>.</li>
+    <li><b>Events</b>: timestamped log inside the span (e.g. exception, "retry").</li>
+    <li><b>Links</b>: connect to another span with a causal relationship that isn't parent/child (e.g. a batch job processing 50 messages).</li>
+    <li><b>Status</b>: Unset (default), Error, Ok.</li>
+    <li><b>Kind</b>: Server (receives a synchronous call), Client (makes a call), Internal (default, no process boundary), Producer (creates a job for later), Consumer (processes the job).</li>
+  </ul>
+  <h3>The traceparent header (W3C Trace Context)</h3>
+<pre>traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+             │  │                                │                │
+          version trace-id (16 bytes, 32 hex)    parent-id/span   flags (01 = sampled)
+                                                  (8 bytes, 16 hex)</pre>
+  <p>It's OpenTelemetry's default propagator. There's also <code>tracestate</code>, with vendor-specific key-value pairs.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>1. Automatic propagation over HTTP</h3>
+  <p>With ASP.NET Core and <code>HttpClient</code> instrumentation, .NET extracts the incoming <code>traceparent</code> (creating the child Server span) and injects the header on outgoing calls (Client span). You write nothing. Removes "payment doesn't know where the call came from".</p>
+  <h3>2. Your own spans for the work that matters</h3>
+<pre>private static readonly ActivitySource Source = new("Shop.Checkout");
+
+public async Task&lt;PaymentResult&gt; ChargeAsync(Order order)
+{
+    using var activity = Source.StartActivity("ChargeProvider", ActivityKind.Client);
+    activity?.SetTag("payment.provider", order.Provider);
+    activity?.SetTag("order.id", order.Id);          // high cardinality: fine on a span
+    try
+    {
+        return await _provider.ChargeAsync(order);
+    }
+    catch (Exception ex)
+    {
+        activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
+        activity?.AddException(ex);   // .NET 9+; on older versions, add an ActivityEvent
+        throw;
+    }
+}</pre>
+  <p>In .NET, <code>ActivitySource</code> is the tracer and <code>Activity</code> is the span.</p>
+  <h3>3. Manual propagation through queues</h3>
+  <p>A queue isn't HTTP; the library may not propagate. You inject the context into the message headers (Producer span) and extract it in the consumer (Consumer span). Removes "the email job is an orphan trace":</p>
+<pre>// Producer
+var propagator = Propagators.DefaultTextMapPropagator;
+using var send = Source.StartActivity("OrderPlaced publish", ActivityKind.Producer);
+propagator.Inject(new PropagationContext(send?.Context ?? default, Baggage.Current),
+    message.Headers, (headers, key, value) =&gt; headers[key] = value);
+
+// Consumer (email-worker)
+var parent = propagator.Extract(default, message.Headers,
+    (headers, key) =&gt; headers.TryGetValue(key, out var v) ? new[] { v } : Array.Empty&lt;string&gt;());
+using var process = Source.StartActivity("OrderPlaced process", ActivityKind.Consumer,
+    parent.ActivityContext);</pre>
+  <h3>4. Sampling: keeping only part of the traces</h3>
+  <p>Traces are expensive at volume. The OpenTelemetry docs say that for high-volume systems, 1% or less can represent the rest well. The question is <b>when</b> to decide:</p>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px"></th><th align="left" style="padding:6px">Head sampling</th><th align="left" style="padding:6px">Tail sampling</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Decides when</b></td><td style="padding:6px">At the start, on the root span (e.g. 5% by trace_id)</td><td style="padding:6px">After the trace finishes, seeing all spans</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Where</b></td><td style="padding:6px">SDK; the decision travels in the traceparent flag</td><td style="padding:6px">Collector (<code>tail_sampling</code> processor)</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Pros</b></td><td style="padding:6px">Simple, cheap, traces always complete</td><td style="padding:6px">Keeps 100% of errors and slow traces, by rule</td></tr>
+    <tr><td style="padding:6px"><b>Cons</b></td><td style="padding:6px">Doesn't know if it'll fail; can drop the important trace</td><td style="padding:6px">Stateful, buffers spans in memory; all spans of a trace must reach the same collector</td></tr>
+  </table>
+  <p>For tail sampling to work with several collectors, a first tier uses the <code>load_balancing</code> exporter keyed by traceID, and a second tier does the tail sampling. The docs also suggest combining: head sampling to protect the pipeline, tail sampling later.</p>
+<pre>processors:
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: errors
+        type: status_code
+        status_code: { status_codes: [ERROR] }
+      - name: slow
+        type: latency
+        latency: { threshold_ms: 2000 }
+      - name: baseline
+        type: probabilistic
+        probabilistic: { sampling_percentage: 5 }</pre>
+  <div class="key"><b>Careful:</b> metrics shouldn't come from sampled traces (the numbers come out wrong). RED metrics are measured over 100% of requests; sampled traces are for investigating.</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to say it in an interview</h2>
+  <p>"How does distributed tracing work?"</p>
+<pre>"A trace is a tree of spans that share a trace ID. Each span is a unit of
+work with a start, an end, attributes and a status. When a service calls
+another, the instrumentation injects the trace context, the W3C traceparent
+header with the trace ID and the parent span ID, and the receiver extracts
+it and creates a child span. HTTP and gRPC get that automatically with
+OpenTelemetry; for queues I inject it into the message headers and use
+producer and consumer spans.
+
+Because traces are expensive, we sample. Head sampling decides at the start,
+which is cheap but can drop the interesting trace. Tail sampling decides in
+the collector after the trace is complete, so I can keep all errors and slow
+traces, but it's stateful and needs all spans of a trace on the same collector."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Trace</dt><dd>Tree of spans sharing a trace_id.</dd>
+    <dt>Span</dt><dd>Unit of work with start, end, attributes, events, status.</dd>
+    <dt>Root span</dt><dd>The first span of the trace, with no parent.</dd>
+    <dt>Span context</dt><dd>trace_id + span_id + flags + trace state; the propagated part.</dd>
+    <dt>Context propagation</dt><dd>Inject on the sender, extract on the receiver, through a "carrier" (headers).</dd>
+    <dt>traceparent</dt><dd>W3C header: version-traceid-parentid-flags.</dd>
+    <dt>Span kind</dt><dd>Server, Client, Internal, Producer, Consumer.</dd>
+    <dt>Span link</dt><dd>Causal link between spans without a parent-child relationship.</dd>
+    <dt>Waterfall</dt><dd>Trace view as bars over time.</dd>
+    <dt>Head sampling</dt><dd>Sampling decision at the start of the trace.</dd>
+    <dt>Tail sampling</dt><dd>Decision after the trace is complete, usually in the collector.</dd>
+    <dt>ActivitySource / Activity</dt><dd>Tracer and span in .NET.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">The checkout trace shows up separate from the trace of the worker that consumes the queue. Most likely cause?</p>
+    <button class="opt" data-i="0">Sampling is at 100%.</button>
+    <button class="opt" data-i="1">The context wasn't injected into the message headers, so the consumer started a new trace.</button>
+    <button class="opt" data-i="2">The worker uses another database.</button>
+    <div class="why">Without propagation, the consumer doesn't know the parent's trace_id and creates a new root span.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">You want to keep every trace with an error and only 2% of the successful ones. Which sampling?</p>
+    <button class="opt" data-i="0">2% head sampling in the SDK.</button>
+    <button class="opt" data-i="1">None; keep everything.</button>
+    <button class="opt" data-i="2">Tail sampling in the collector, with an error-status policy and a 2% probabilistic policy.</button>
+    <div class="why">You only know whether there was an error at the end of the trace. Head sampling decides earlier, so it would drop 98% of the errors.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">In the header <code>00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01</code>, what is <code>b7ad6b7169203331</code>?</p>
+    <button class="opt" data-i="0">The caller's span id (parent-id).</button>
+    <button class="opt" data-i="1">The trace id.</button>
+    <button class="opt" data-i="2">The protocol version.</button>
+    <div class="why">Format: version (00) - trace-id (32 hex) - parent-id (16 hex) - flags (01 = sampled).</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry: Traces (span, kind, status, links)</a> <span class="next">read next</span></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry: Context propagation</a></li>
+    <li><a href="https://www.w3.org/TR/trace-context/">W3C: Trace Context</a></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/sampling/">OpenTelemetry: Sampling</a></li>
+    <li><a href="https://opentelemetry.io/docs/collector/deploy/gateway/">OpenTelemetry: Collector gateway (load_balancing + tail sampling)</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

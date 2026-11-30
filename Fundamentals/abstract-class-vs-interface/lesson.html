@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abstract class vs interface</title>
+<script type="application/json" id="lesson-meta">{"title":"Abstract class vs interface","area":"Fundamentals","order":3,"status":"new","updated":"2026-11-25","title_pt":"Classe abstrata vs interface"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+
+<h1>Classe abstrata vs interface</h1>
+<p class="promise">Depois desta lição você consegue escolher entre uma classe abstrata e uma interface em C# e justificar a escolha.</p>
+
+<section class="">
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Veículos e coisas que podem ser carregadas</h3>
+  <p>Você modela <code>Car</code> e <code>Truck</code>: os dois têm um número de rodas (<code>Wheels</code>), um construtor que o define e um <code>Describe()</code> em comum. Cada um tem seu próprio <code>MaxLoad</code> (carga máxima). Separadamente, <code>Car</code> e um <code>Laptop</code> sem relação nenhuma podem ser <b>carregados</b> (bateria).</p>
+</section>
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Uma classe base comum não atende às duas necessidades</h3>
+  <ul>
+    <li>Com uma classe base comum <code>Vehicle</code>, alguém pode escrever <code>new Vehicle()</code>, o que não faz sentido, e nada obriga <code>Car</code>/<code>Truck</code> a fornecer <code>MaxLoad</code>.</li>
+    <li>Carregar atravessa tipos sem relação: <code>Laptop</code> não é um <code>Vehicle</code>, e <code>Car</code> já tem uma classe base e não pode ter uma segunda.</li>
+  </ul>
+  <pre>public class Vehicle                                   // plain base class
+{
+    public int Wheels { get; }
+    public Vehicle(int wheels) { Wheels = wheels; }
+    public string Describe() =&gt; $"{Wheels} wheels";
+    public virtual int MaxLoad { get { return 0; } }   // Truck can forget to override it
+}
+
+var nothing = new Vehicle(4);                          // compiles: a vehicle that is no car, no truck
+
+public class Charger { public void Charge() { } }
+public class Car : Vehicle, Charger { }                // does not compile: one base class only
+public class Laptop : Vehicle { }                      // compiles, but a laptop is not a vehicle</pre>
+</section>
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <h3>Dois trabalhos diferentes</h3>
+  <p>Um trabalho é compartilhar código e estado entre tipos relacionados e obrigar as partes que faltam. O outro é uma capacidade que tipos sem relação podem prometer.</p>
+</section>
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <h3>Classe abstrata e interface</h3>
+  <div class="key"><b>Classe abstrata.</b> Feita só para ser classe base, nunca instanciada sozinha. Pode ter membros abstratos (sem implementação, precisam ser sobrescritos) <i>e</i> membros totalmente implementados, incluindo construtores. Classes derivadas não abstratas precisam implementar os membros abstratos.<br><br><b>Interface.</b> Um contrato: métodos, propriedades, eventos e indexadores que uma classe ou struct precisa implementar. Não pode ter campos de instância, construtores de instância nem finalizadores.</div>
+</section>
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>Escolha pelo trabalho</h3>
+  <pre>public abstract class Vehicle
+{
+    public int Wheels { get; }
+    protected Vehicle(int wheels) { Wheels = wheels; }  // shared state + constructor
+    public string Describe() =&gt; $"{Wheels} wheels";   // shared behaviour
+    public abstract int MaxLoad { get; }                // must be provided
+}
+public interface IChargeable { void Charge(); }
+
+public class Car : Vehicle, IChargeable                // one base class, several interfaces
+{
+    public Car() : base(4) { }
+    public override int MaxLoad { get { return 500; } }
+    public void Charge() { /* plug in the battery */ }
+}
+
+public class Truck : Vehicle
+{
+    public Truck() : base(6) { }
+    public override int MaxLoad { get { return 12000; } }   // compiler error if missing
+}
+
+public class Laptop : IChargeable
+{
+    public void Charge() { /* plug in the adapter */ }
+}</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 215" role="img" aria-label="Truck and Car extend the abstract class Vehicle; Car and Laptop implement the interface IChargeable"><g font-family="Onest,sans-serif" font-size="13" text-anchor="middle"><rect x="50" y="30" width="180" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="140.0" y="52.0" fill="#5A4BD1" font-weight="600">Vehicle</text><text x="140.0" y="69.0" fill="#5A4BD1" font-size="12">classe abstrata</text><rect x="400" y="30" width="180" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="490.0" y="52.0" fill="#5A4BD1" font-weight="600">IChargeable</text><text x="490.0" y="69.0" fill="#5A4BD1" font-size="12">interface</text><rect x="20" y="150" width="140" height="44" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="90.0" y="177.0" fill="#263444">Truck</text><rect x="250" y="150" width="140" height="44" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="320.0" y="177.0" fill="#263444">Car</text><rect x="480" y="150" width="140" height="44" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="550.0" y="177.0" fill="#263444">Laptop</text></g><g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M90 150V80"/><path d="M84 88l6-8 6 8"/><path d="M290 150V115H190V80"/><path d="M184 88l6-8 6 8"/><path d="M350 150V115H450V80"/><path d="M444 88l6-8 6 8"/><path d="M550 150V80"/><path d="M544 88l6-8 6 8"/></g><text x="96" y="120" font-family="Onest,sans-serif" font-size="12" fill="#677A8E">herda</text><text x="500" y="120" font-family="Onest,sans-serif" font-size="12" fill="#677A8E">implementa</text></svg>
+  </div>
+  <p>A orientação da Microsoft:</p>
+  <ul>
+    <li><b>Use uma classe abstrata</b> quando tipos relacionados compartilham estado (campos), construtores ou membros não públicos. Você também pode evoluir a hierarquia adicionando membros com comportamento padrão sem quebrar os tipos derivados existentes.</li>
+    <li><b>Use uma interface</b> quando um tipo precisa cumprir um contrato que atravessa hierarquias sem relação, ou implementar vários contratos. Interfaces servem para adicionar capacidades a tipos que já têm uma classe base.</li>
+    <li>Uma classe herda de <b>uma</b> classe base, mas pode implementar <b>várias</b> interfaces. É por isso também que interfaces existem para structs, que não podem herdar de classes nem de outras structs.</li>
+    <li>Interfaces podem ter implementações padrão de membros (um corpo herdado por quem implementa), para cenários avançados.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Classe abstrata</dt><dd>Uma classe feita só para ser base, que mistura membros abstratos e implementados e não pode ser instanciada sozinha.</dd>
+    <dt>Membro abstrato</dt><dd>Um membro sem implementação que toda classe derivada não abstrata precisa fornecer.</dd>
+    <dt>Interface</dt><dd>Um contrato de membros que uma classe ou struct precisa implementar; sem campos de instância nem construtores.</dd>
+    <dt>Membro padrão de interface</dt><dd>Um método de interface com corpo, que quem implementa herda e pode sobrescrever.</dd>
+  </dl>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="0">
+    <p class="t">Car e Truck compartilham um campo Wheels definido por um construtor. O que se encaixa melhor?</p>
+    <button class="opt" data-i="0">Uma classe abstrata: ela guarda estado e construtores</button>
+    <button class="opt" data-i="1">Uma interface: ela pode declarar o campo Wheels para todos</button>
+    <button class="opt" data-i="2">Nenhuma: em C# construtores nunca são compartilhados</button>
+    <div class="why">Interfaces não podem declarar campos de instância nem construtores; classes abstratas podem.</div>
+  </div>
+  <div class="q" data-answer="2">
+    <p class="t">Laptop e Car precisam ser IChargeable, embora não tenham relação. O que diz a orientação?</p>
+    <button class="opt" data-i="0">Fazer os dois herdarem de uma classe base Chargeable</button>
+    <button class="opt" data-i="1">Usar uma classe abstrata com um método Charge comum</button>
+    <button class="opt" data-i="2">Usar uma interface, que atravessa hierarquias distintas</button>
+    <div class="why">Interfaces servem para capacidades que atravessam hierarquias, e uma classe pode implementar várias.</div>
+  </div>
+  <div class="q" data-answer="1">
+    <p class="t">Dá para escrever new Vehicle() quando Vehicle é abstrata?</p>
+    <button class="opt" data-i="0">Sim, desde que todos os membros estejam implementados</button>
+    <button class="opt" data-i="1">Não: ela existe para ser base e não é instanciada sozinha</button>
+    <button class="opt" data-i="2">Sim, mas só de dentro da própria classe Vehicle ou filhas</button>
+    <div class="why">O modificador abstract marca uma classe feita só para ser base de outras classes.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/dotnet/csharp/fundamentals/types/interfaces" target="_blank" rel="noopener">Microsoft Learn: Interfaces (C#)</a> <span class="next">ler em seguida</span> <span style="color:#677A8E">· inclui a orientação interface vs classe abstrata</span></li>
+    <li><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/abstract" target="_blank" rel="noopener">Microsoft Learn: abstract keyword</a> <span style="color:#677A8E">· o que uma classe abstrata pode conter</span></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+
+<h1>Abstract class vs interface</h1>
+<p class="promise">After this lesson you can choose between an abstract class and an interface in C# and justify it.</p>
+
+<section class="">
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>Vehicles and things that can be charged</h3>
+  
+  <p>You model <code>Car</code> and <code>Truck</code>: both have a <code>Wheels</code> count, a constructor that sets it, and a shared <code>Describe()</code>. Each has its own <code>MaxLoad</code>. Separately, <code>Car</code> and an unrelated <code>Laptop</code> can both be <b>charged</b>.</p>
+</section>
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>A plain base class does not fit both needs</h3>
+  
+  <ul>
+    <li>With a plain <code>Vehicle</code> base class, someone can write <code>new Vehicle()</code>, which makes no sense, and nothing forces <code>Car</code>/<code>Truck</code> to provide <code>MaxLoad</code>.</li>
+    <li>Charging cuts across unrelated types: <code>Laptop</code> is not a <code>Vehicle</code>, and <code>Car</code> already has a base class and cannot have a second.</li>
+  </ul>
+  <pre>public class Vehicle                                   // plain base class
+{
+    public int Wheels { get; }
+    public Vehicle(int wheels) { Wheels = wheels; }
+    public string Describe() =&gt; $"{Wheels} wheels";
+    public virtual int MaxLoad { get { return 0; } }   // Truck can forget to override it
+}
+
+var nothing = new Vehicle(4);                          // compiles: a vehicle that is no car, no truck
+
+public class Charger { public void Charge() { } }
+public class Car : Vehicle, Charger { }                // does not compile: one base class only
+public class Laptop : Vehicle { }                      // compiles, but a laptop is not a vehicle</pre>
+</section>
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <h3>Two different jobs</h3>
+  
+  <p>One job is sharing code and state among related types and forcing missing parts. The other is a capability that unrelated types can promise.</p>
+</section>
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <h3>Abstract class and interface</h3>
+  
+  <div class="key"><b>Abstract class.</b> Intended only as a base class, never instantiated on its own. It can hold abstract members (no implementation, must be overridden) <i>and</i> fully implemented members, including constructors. Non-abstract derived classes must implement the abstract members.<br><br><b>Interface.</b> A contract: methods, properties, events and indexers that a class or struct must implement. It cannot hold instance fields, instance constructors or finalizers.</div>
+</section>
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>Pick by the job</h3>
+  
+  <pre>public abstract class Vehicle
+{
+    public int Wheels { get; }
+    protected Vehicle(int wheels) { Wheels = wheels; }  // shared state + constructor
+    public string Describe() =&gt; $"{Wheels} wheels";   // shared behaviour
+    public abstract int MaxLoad { get; }                // must be provided
+}
+public interface IChargeable { void Charge(); }
+
+public class Car : Vehicle, IChargeable                // one base class, several interfaces
+{
+    public Car() : base(4) { }
+    public override int MaxLoad { get { return 500; } }
+    public void Charge() { /* plug in the battery */ }
+}
+
+public class Truck : Vehicle
+{
+    public Truck() : base(6) { }
+    public override int MaxLoad { get { return 12000; } }   // compiler error if missing
+}
+
+public class Laptop : IChargeable
+{
+    public void Charge() { /* plug in the adapter */ }
+}</pre>
+  <div class="fig">
+    <svg viewBox="0 0 640 215" role="img" aria-label="Truck and Car extend the abstract class Vehicle; Car and Laptop implement the interface IChargeable"><g font-family="Onest,sans-serif" font-size="13" text-anchor="middle"><rect x="50" y="30" width="180" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="140.0" y="52.0" fill="#5A4BD1" font-weight="600">Vehicle</text><text x="140.0" y="69.0" fill="#5A4BD1" font-size="12">abstract class</text><rect x="400" y="30" width="180" height="50" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="490.0" y="52.0" fill="#5A4BD1" font-weight="600">IChargeable</text><text x="490.0" y="69.0" fill="#5A4BD1" font-size="12">interface</text><rect x="20" y="150" width="140" height="44" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="90.0" y="177.0" fill="#263444">Truck</text><rect x="250" y="150" width="140" height="44" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="320.0" y="177.0" fill="#263444">Car</text><rect x="480" y="150" width="140" height="44" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="550.0" y="177.0" fill="#263444">Laptop</text></g><g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M90 150V80"/><path d="M84 88l6-8 6 8"/><path d="M290 150V115H190V80"/><path d="M184 88l6-8 6 8"/><path d="M350 150V115H450V80"/><path d="M444 88l6-8 6 8"/><path d="M550 150V80"/><path d="M544 88l6-8 6 8"/></g><text x="96" y="120" font-family="Onest,sans-serif" font-size="12" fill="#677A8E">extends</text><text x="500" y="120" font-family="Onest,sans-serif" font-size="12" fill="#677A8E">implements</text></svg>
+  </div>
+  <p>Microsoft's guidance:</p>
+  <ul>
+    <li><b>Use an abstract class</b> when related types share state (fields), constructors or non-public members. You can also evolve the hierarchy by adding members with default behaviour without breaking existing derived types.</li>
+    <li><b>Use an interface</b> when a type must fulfil a contract that cuts across unrelated hierarchies, or implement multiple contracts. Interfaces suit adding capabilities to types that already have a base class.</li>
+    <li>A class inherits from <b>one</b> base class but can implement <b>multiple</b> interfaces. That is also why interfaces exist for structs, which cannot inherit from classes or other structs.</li>
+    <li>Interfaces can have default member implementations (a body inherited by implementers), for advanced scenarios.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Abstract class</dt><dd>A class meant only as a base, which can mix abstract and implemented members and cannot be instantiated alone.</dd>
+    <dt>Abstract member</dt><dd>A member with no implementation that every non-abstract derived class must provide.</dd>
+    <dt>Interface</dt><dd>A contract of members a class or struct must implement; no instance fields or constructors.</dd>
+    <dt>Default interface member</dt><dd>An interface method with a body that implementers inherit and may override.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="0" data-id="q1">
+    <p class="t">Car and Truck share a Wheels field set by a constructor. Which fits best?</p>
+    <button class="opt" data-i="0">An abstract class: it can hold state and constructors</button>
+    <button class="opt" data-i="1">An interface: it can declare the Wheels field for all of them</button>
+    <button class="opt" data-i="2">Neither: in C# constructors are never shared</button>
+    <div class="why">Interfaces cannot declare instance fields or constructors; abstract classes can.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">Laptop and Car must both be IChargeable although they are unrelated. What does the guidance say?</p>
+    <button class="opt" data-i="0">Make both inherit from a Chargeable base class</button>
+    <button class="opt" data-i="1">Use an abstract class with a shared Charge method</button>
+    <button class="opt" data-i="2">Use an interface: it fits unrelated hierarchies</button>
+    <div class="why">Interfaces suit capabilities that cut across hierarchies, and a class can implement several.</div>
+  </div>
+  <div class="q" data-answer="1" data-id="q3">
+    <p class="t">Can you write new Vehicle() when Vehicle is abstract?</p>
+    <button class="opt" data-i="0">Yes, as long as every member is implemented</button>
+    <button class="opt" data-i="1">No: it is only a base and cannot be created alone</button>
+    <button class="opt" data-i="2">Yes, but only from inside Vehicle or its subclasses</button>
+    <div class="why">The abstract modifier marks a class intended only to be a base for other classes.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/dotnet/csharp/fundamentals/types/interfaces" target="_blank" rel="noopener">Microsoft Learn: Interfaces (C#)</a> <span class="next">read next</span> <span style="color:#677A8E">· includes the interface vs abstract class guidance</span></li>
+    <li><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/abstract" target="_blank" rel="noopener">Microsoft Learn: abstract keyword</a> <span style="color:#677A8E">· what abstract classes can contain</span></li>
+  </ul>
+</section>
+
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why filter and sort in the database instead of after ToList()?</title>
+<script type="application/json" id="lesson-meta">{"title":"Why filter and sort in the database instead of after ToList()?","title_pt":"Por que filtrar e ordenar no banco, e não depois do ToList()?","area":"Interview Questions","order":2,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>Por que filtrar e ordenar no banco, e não depois do ToList()?</h1>
+<p class="promise">No fim você explica a diferença entre IQueryable e IEnumerable no EF Core e por que um <code>ToList()</code> no lugar errado traz a tabela inteira para a memória.</p>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Os 20 pedidos mais caros do mês</h3>
+  <p>A tabela <code>Orders</code> tem 2 milhões de linhas. A tela precisa mostrar os 20 pedidos de novembro com maior <code>Total</code>. Dois devs escrevem a mesma lógica:</p>
+<pre>// Dev A
+var top = db.Orders.ToList()
+    .Where(o =&gt; o.CreatedAt &gt;= nov1)
+    .OrderByDescending(o =&gt; o.Total)
+    .Take(20)
+    .ToList();
+
+// Dev B
+var top = db.Orders
+    .Where(o =&gt; o.CreatedAt &gt;= nov1)
+    .OrderByDescending(o =&gt; o.Total)
+    .Take(20)
+    .ToList();</pre>
+  <p>As duas linhas devolvem os mesmos 20 pedidos. A diferença está em <b>onde</b> o trabalho acontece.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Dev A traz 2 milhões de linhas para filtrar 20</h3>
+  <div class="fig">
+    <svg viewBox="0 0 680 190" role="img" aria-label="Dev A traz 2 milhões de linhas; Dev B traz 20">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <text x="20" y="22" text-anchor="start" fill="#B83A31" font-weight="600">Dev A</text>
+        <rect x="20" y="32" width="150" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95" y="56" fill="#263444">SELECT * (sem WHERE)</text>
+        <rect x="270" y="32" width="150" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="345" y="56" fill="#B83A31">2.000.000 objetos</text>
+        <rect x="510" y="32" width="150" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="585" y="56" fill="#263444">filtra/ordena em C#</text>
+        <text x="20" y="118" text-anchor="start" fill="#2F8A5B" font-weight="600">Dev B</text>
+        <rect x="20" y="128" width="200" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="120" y="152" fill="#263444">WHERE + ORDER BY + TOP 20</text>
+        <rect x="320" y="128" width="150" height="40" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="395" y="152" fill="#5A4BD1">20 objetos</text>
+      </g>
+      <g stroke="#C9A96E" stroke-width="2" fill="none"><path d="M170 52H270"/><path d="M420 52H510"/><path d="M220 148H320"/></g>
+    </svg>
+  </div>
+  <p>Dev A: o <code>ToList()</code> logo depois de <code>db.Orders</code> manda <code>SELECT ... FROM Orders</code> sem filtro. Os 2 milhões de linhas viajam pela rede, viram 2 milhões de objetos no heap (e entram no change tracker), e só então o C# filtra, ordena e pega 20. Memória alta, GC trabalhando, rede saturada, resposta lenta.</p>
+  <p>Dev B: o EF gera <code>SELECT TOP(20) ... WHERE CreatedAt &gt;= @p ORDER BY Total DESC</code>. O banco usa índice, ordena e devolve só 20 linhas.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p><code>db.Orders</code> é um <code>IQueryable&lt;Order&gt;</code>. Chamar <code>Where</code> ou <code>OrderBy</code> nele não executa nada: só acrescenta passos a uma árvore de expressão que o provider vai traduzir para SQL. A query só vai ao banco quando o resultado é consumido.</p>
+  <p><code>ToList()</code> é um desses pontos de consumo. Depois dele você tem uma <code>List&lt;Order&gt;</code> em memória, e todo <code>Where</code> seguinte é LINQ to Objects, rodando em C# sobre o que já foi carregado. O banco nunca soube do filtro.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>Deferred execution + server evaluation.</b> Enquanto o tipo é <code>IQueryable</code>, cada operador vira SQL e roda no banco (server evaluation). Depois de <code>ToList</code>/<code>AsEnumerable</code>, o tipo vira <code>IEnumerable</code> e o resto roda na aplicação (client evaluation).</div>
+  <p>A doc do EF Core diz que ele tenta avaliar a query no servidor o máximo possível. Se algo fora do último <code>Select</code> não puder ser traduzido, ele lança exceção em vez de trazer tudo silenciosamente. Você só força avaliação no cliente chamando <code>AsEnumerable</code> ou <code>ToList</code>, ou seja, foi exatamente o que o Dev A fez sem querer.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <ul>
+    <li><b>Filtre (<code>Where</code>), ordene (<code>OrderBy</code>) e limite (<code>Take</code>) antes de materializar.</b> Remove o tráfego e a memória: o banco devolve só as linhas certas.</li>
+    <li><b>Projete só as colunas usadas</b> com <code>Select(o =&gt; new { o.Id, o.Total })</code>. Remove colunas que viajariam à toa.</li>
+    <li><b>Deixe o banco usar índice.</b> Um índice em <code>(CreatedAt)</code> ou que cubra o <code>ORDER BY</code> evita ler a tabela inteira e até evita o passo de ordenação.</li>
+    <li><b><code>ToList</code> só no final.</b> A própria doc avisa: não use ToList/ToArray se vai aplicar outro operador LINQ depois; isso bufferiza tudo na memória sem necessidade.</li>
+    <li><b>Leitura pura: <code>AsNoTracking()</code>.</b> Remove o custo do change tracker.</li>
+  </ul>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como responder na entrevista</h2>
+  <p>A pergunta foi "Why might you want to keep filtering and sorting in the database instead of converting the result to a list?". Você respondeu "depende do resultado que você quer", que não toca no ponto: onde o trabalho roda e quanto dado viaja.</p>
+<pre>"Because while it's still an IQueryable, EF translates Where, OrderBy and Take
+into SQL, so the database does the work, uses its indexes, and sends back only
+the rows I need. If I call ToList first, EF runs a SELECT without the filter,
+loads every row into memory, tracks all those entities, and only then filters
+in C#. On a table with millions of rows that means network traffic, memory,
+GC pressure and a slow endpoint. So I filter, sort, page and project first,
+and materialize at the end."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>IQueryable&lt;T&gt;</dt><dd>Query ainda não executada, que um provider traduz (para SQL, no EF). <span class="avoid">Evite: "uma lista".</span></dd>
+    <dt>IEnumerable&lt;T&gt;</dt><dd>Sequência percorrida em memória; LINQ sobre ela roda em C#.</dd>
+    <dt>Deferred execution</dt><dd>A query só roda quando o resultado é consumido. <span class="avoid">Evite: "lazy loading" (é outra coisa: carregar navegações sob demanda).</span></dd>
+    <dt>Materializar</dt><dd>Executar a query e criar os objetos (ToList, ToArray, First, foreach).</dd>
+    <dt>Client evaluation</dt><dd>Parte da query avaliada na aplicação, não no banco.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t"><code>db.Customers.AsEnumerable().Where(c =&gt; c.Country == "BR").Count()</code>. O que o banco recebe?</p>
+    <button class="opt" data-i="0">SELECT COUNT(*) ... WHERE Country = 'BR'</button>
+    <button class="opt" data-i="1">SELECT de todos os clientes, sem WHERE; o filtro e a contagem rodam em C#.</button>
+    <button class="opt" data-i="2">Nada; AsEnumerable não executa.</button>
+    <div class="why">AsEnumerable troca o tipo para IEnumerable. Tudo depois dele roda na aplicação, então o banco recebe só o SELECT da tabela inteira (em streaming).</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">Qual versão pagina corretamente no banco?</p>
+    <button class="opt" data-i="0"><code>db.Orders.OrderBy(o =&gt; o.Id).Skip(40).Take(20).ToList()</code></button>
+    <button class="opt" data-i="1"><code>db.Orders.ToList().OrderBy(o =&gt; o.Id).Skip(40).Take(20)</code></button>
+    <button class="opt" data-i="2">As duas são iguais.</button>
+    <div class="why">Na primeira, OrderBy/Skip/Take viram ORDER BY/OFFSET/FETCH no SQL. Na segunda, o ToList já trouxe a tabela toda.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q3">
+    <p class="t">Você chama um método C# seu (<code>IsVip(c)</code>) dentro de um <code>Where</code> no EF Core. O que acontece?</p>
+    <button class="opt" data-i="0">O EF traz tudo e filtra em memória sem avisar.</button>
+    <button class="opt" data-i="1">O EF traduz o método para SQL automaticamente.</button>
+    <button class="opt" data-i="2">O EF lança exceção, porque não consegue traduzir e não está no Select final.</button>
+    <div class="why">Desde o EF Core 3, expressões não traduzíveis fora da projeção final geram exceção em runtime, justamente para impedir que alguém traga a tabela inteira sem perceber.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/client-eval">Client vs. Server Evaluation (EF Core)</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying">Efficient Querying (EF Core)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/how-query-works">How Queries Work</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>Why filter and sort in the database instead of after ToList()?</h1>
+<p class="promise">By the end you can explain IQueryable vs IEnumerable in EF Core, and why one <code>ToList()</code> in the wrong place pulls the whole table into memory.</p>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>The 20 most expensive orders of the month</h3>
+  <p>The <code>Orders</code> table has 2 million rows. A screen must show the 20 November orders with the highest <code>Total</code>. Two developers write the same logic:</p>
+<pre>// Dev A
+var top = db.Orders.ToList()
+    .Where(o =&gt; o.CreatedAt &gt;= nov1)
+    .OrderByDescending(o =&gt; o.Total)
+    .Take(20)
+    .ToList();
+
+// Dev B
+var top = db.Orders
+    .Where(o =&gt; o.CreatedAt &gt;= nov1)
+    .OrderByDescending(o =&gt; o.Total)
+    .Take(20)
+    .ToList();</pre>
+  <p>Both return the same 20 orders. The difference is <b>where</b> the work happens.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>Dev A pulls 2 million rows to keep 20</h3>
+  <div class="fig">
+    <svg viewBox="0 0 680 190" role="img" aria-label="Dev A pulls 2 million rows; Dev B pulls 20">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <text x="20" y="22" text-anchor="start" fill="#B83A31" font-weight="600">Dev A</text>
+        <rect x="20" y="32" width="150" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="95" y="56" fill="#263444">SELECT * (no WHERE)</text>
+        <rect x="270" y="32" width="150" height="40" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="345" y="56" fill="#B83A31">2,000,000 objects</text>
+        <rect x="510" y="32" width="150" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="585" y="56" fill="#263444">filter/sort in C#</text>
+        <text x="20" y="118" text-anchor="start" fill="#2F8A5B" font-weight="600">Dev B</text>
+        <rect x="20" y="128" width="200" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="120" y="152" fill="#263444">WHERE + ORDER BY + TOP 20</text>
+        <rect x="320" y="128" width="150" height="40" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="395" y="152" fill="#5A4BD1">20 objects</text>
+      </g>
+      <g stroke="#C9A96E" stroke-width="2" fill="none"><path d="M170 52H270"/><path d="M420 52H510"/><path d="M220 148H320"/></g>
+    </svg>
+  </div>
+  <p>Dev A: the <code>ToList()</code> right after <code>db.Orders</code> sends <code>SELECT ... FROM Orders</code> with no filter. Two million rows cross the network, become two million objects on the heap (all tracked), and only then C# filters, sorts and keeps 20. High memory, busy GC, saturated network, slow response.</p>
+  <p>Dev B: EF generates <code>SELECT TOP(20) ... WHERE CreatedAt &gt;= @p ORDER BY Total DESC</code>. The database uses an index, sorts, and returns 20 rows.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p><code>db.Orders</code> is an <code>IQueryable&lt;Order&gt;</code>. Calling <code>Where</code> or <code>OrderBy</code> on it runs nothing: it only adds steps to an expression tree that the provider will translate to SQL. The query is sent when the result is consumed.</p>
+  <p><code>ToList()</code> is one of those consumption points. After it you hold a <code>List&lt;Order&gt;</code> in memory, and every later <code>Where</code> is LINQ to Objects, running in C# over what was already loaded. The database never saw the filter.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>Deferred execution + server evaluation.</b> While the type is <code>IQueryable</code>, each operator becomes SQL and runs in the database (server evaluation). After <code>ToList</code>/<code>AsEnumerable</code>, the type is <code>IEnumerable</code> and the rest runs in the app (client evaluation).</div>
+  <p>The EF Core docs say it tries to evaluate the query on the server as much as possible. If something outside the final <code>Select</code> can't be translated, it throws instead of silently loading everything. You only force client evaluation by calling <code>AsEnumerable</code> or <code>ToList</code>, which is exactly what Dev A did by accident.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <ul>
+    <li><b>Filter (<code>Where</code>), sort (<code>OrderBy</code>) and limit (<code>Take</code>) before materializing.</b> Removes traffic and memory: the database returns only the right rows.</li>
+    <li><b>Project only the columns you use</b> with <code>Select(o =&gt; new { o.Id, o.Total })</code>. Removes columns that would travel for nothing.</li>
+    <li><b>Let the database use an index.</b> An index on <code>(CreatedAt)</code>, or one that covers the <code>ORDER BY</code>, avoids reading the whole table and can even skip the sort step.</li>
+    <li><b><code>ToList</code> at the end only.</b> The docs warn: don't use ToList/ToArray if you will apply another LINQ operator afterwards; it needlessly buffers everything in memory.</li>
+    <li><b>Read-only: <code>AsNoTracking()</code>.</b> Removes the change tracker cost.</li>
+  </ul>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to answer in the interview</h2>
+  <p>The question was "Why might you want to keep filtering and sorting in the database instead of converting the result to a list?". You answered "it depends on the result you want", which misses the point: where the work runs and how much data travels.</p>
+<pre>"Because while it's still an IQueryable, EF translates Where, OrderBy and Take
+into SQL, so the database does the work, uses its indexes, and sends back only
+the rows I need. If I call ToList first, EF runs a SELECT without the filter,
+loads every row into memory, tracks all those entities, and only then filters
+in C#. On a table with millions of rows that means network traffic, memory,
+GC pressure and a slow endpoint. So I filter, sort, page and project first,
+and materialize at the end."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>IQueryable&lt;T&gt;</dt><dd>A not-yet-executed query that a provider translates (to SQL, in EF). <span class="avoid">Avoid: "a list".</span></dd>
+    <dt>IEnumerable&lt;T&gt;</dt><dd>A sequence iterated in memory; LINQ over it runs in C#.</dd>
+    <dt>Deferred execution</dt><dd>The query only runs when the result is consumed. <span class="avoid">Avoid: "lazy loading" (that is loading navigations on demand).</span></dd>
+    <dt>Materialize</dt><dd>Run the query and build the objects (ToList, ToArray, First, foreach).</dd>
+    <dt>Client evaluation</dt><dd>Part of the query evaluated in the app, not the database.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t"><code>db.Customers.AsEnumerable().Where(c =&gt; c.Country == "BR").Count()</code>. What does the database receive?</p>
+    <button class="opt" data-i="0">SELECT COUNT(*) ... WHERE Country = 'BR'</button>
+    <button class="opt" data-i="1">A SELECT of every customer, no WHERE; filter and count run in C#.</button>
+    <button class="opt" data-i="2">Nothing; AsEnumerable doesn't execute.</button>
+    <div class="why">AsEnumerable switches the type to IEnumerable. Everything after it runs in the app, so the database only gets the full-table SELECT (streamed).</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q2">
+    <p class="t">Which version pages correctly in the database?</p>
+    <button class="opt" data-i="0"><code>db.Orders.OrderBy(o =&gt; o.Id).Skip(40).Take(20).ToList()</code></button>
+    <button class="opt" data-i="1"><code>db.Orders.ToList().OrderBy(o =&gt; o.Id).Skip(40).Take(20)</code></button>
+    <button class="opt" data-i="2">They are the same.</button>
+    <div class="why">In the first, OrderBy/Skip/Take become ORDER BY/OFFSET/FETCH in SQL. In the second, ToList already loaded the whole table.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q3">
+    <p class="t">You call your own C# method (<code>IsVip(c)</code>) inside a <code>Where</code> in EF Core. What happens?</p>
+    <button class="opt" data-i="0">EF loads everything and filters in memory, silently.</button>
+    <button class="opt" data-i="1">EF translates the method to SQL automatically.</button>
+    <button class="opt" data-i="2">EF throws, because it can't translate it and it isn't in the final Select.</button>
+    <div class="why">Since EF Core 3, untranslatable expressions outside the final projection throw at runtime, precisely to stop people from loading a whole table by accident.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/client-eval">Client vs. Server Evaluation (EF Core)</a> <span class="next">read next</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying">Efficient Querying (EF Core)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/how-query-works">How Queries Work</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

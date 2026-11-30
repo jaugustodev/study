@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logs, metrics and traces: the signals and how they connect</title>
+<script type="application/json" id="lesson-meta">{"title":"Logs, metrics and traces: the signals and how they connect","title_pt":"Logs, métricas e traces: os sinais e como se ligam","area":"Observability","group":"1. Foundations","group_pt":"1. Fundamentos","order":2,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>Logs, métricas e traces: os sinais e como se ligam</h1>
+<p class="promise">No fim você sabe que pergunta cada sinal responde, quanto cada um custa, e como trace_id, logs estruturados, exemplars e resource ligam os três numa investigação só.</p>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Erros no checkout às 14:02</h3>
+  <p>A <code>checkout-api</code> roda em 40 réplicas e chama <code>payment-service</code> (20 réplicas) e <code>inventory-service</code>. Às 14:02 o gráfico de taxa de erro sobe de 0,2% para 4%. O time tem: um dashboard de métricas e logs em texto de cada serviço, tipo:</p>
+<pre>2026-11-30 14:02:11 ERROR Payment failed for order
+2026-11-30 14:02:11 INFO  Order 98123 created
+2026-11-30 14:02:12 ERROR Timeout calling inventory</pre>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Três pedaços da história que não se encaixam</h3>
+  <ul>
+    <li>A <b>métrica</b> diz <i>quanto</i> e <i>quando</i>: 4% de erro desde 14:02. Não diz <i>qual</i> requisição nem <i>por quê</i>.</li>
+    <li>Os <b>logs</b> têm detalhe, mas "Payment failed for order" não tem o número do pedido, nem um ID que ligue essa linha à linha do <code>payment-service</code>. Com 60 réplicas escrevendo ao mesmo tempo, você não sabe que linha pertence a que requisição.</li>
+    <li>Não existe nada que mostre o <b>caminho</b> de uma requisição: ela passou pelo checkout, chamou o payment, que chamou um provedor externo, que demorou 30 s?</li>
+  </ul>
+  <p>Você passa 40 minutos fazendo grep por horário aproximado em 3 serviços e adivinhando.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>Cada tipo de dado responde uma pergunta diferente e, sozinho, perde contexto:</p>
+  <ul>
+    <li>Métrica é <b>agregada</b> por natureza: soma e conta eventos num intervalo. Barata, mas sem a requisição individual.</li>
+    <li>Log em texto livre é <b>não estruturado</b>: não dá para filtrar por campo. E sem um ID comum, é <b>descorrelacionado</b>.</li>
+    <li>Num sistema distribuído, a causa costuma estar em <b>outro serviço</b>. Sem algo que siga a requisição, cada serviço é uma ilha.</li>
+  </ul>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>Sinais de telemetria</b> (os "três pilares"): <b>métricas</b>, <b>logs</b> e <b>traces</b>. O OpenTelemetry suporta hoje traces, métricas, logs e baggage, e tem <b>profiles</b> em desenvolvimento.</div>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Sinal</th><th align="left" style="padding:6px">Responde</th><th align="left" style="padding:6px">Custo / cardinalidade</th><th align="left" style="padding:6px">Exemplo</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Métrica</b></td><td style="padding:6px">Quanto? Com que frequência? Está piorando?</td><td style="padding:6px">Barata e de tamanho fixo; ruim com alta cardinalidade</td><td style="padding:6px"><code>http.server.request.duration</code> por rota</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Log</b></td><td style="padding:6px">O que aconteceu exatamente neste evento?</td><td style="padding:6px">Cresce com o volume; aceita alta cardinalidade</td><td style="padding:6px">"Payment declined" com <code>order_id</code></td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Trace</b></td><td style="padding:6px">Por onde a requisição passou e onde gastou tempo?</td><td style="padding:6px">Caro em volume; por isso existe sampling</td><td style="padding:6px">checkout → payment → ProvX (8 s)</td></tr>
+    <tr><td style="padding:6px"><b>Profile</b></td><td style="padding:6px">Que linha de código gasta CPU/memória?</td><td style="padding:6px">Contínuo, por amostragem</td><td style="padding:6px">60% da CPU em serialização JSON</td></tr>
+  </table>
+  <p>Definições do OpenTelemetry: <b>métricas</b> são agregações de dados numéricos ao longo de um período; um <b>log</b> é uma mensagem com timestamp, não necessariamente ligada a uma requisição; um <b>span</b> é uma unidade de trabalho; um <b>trace</b> é o caminho de uma requisição pelos serviços, formado por spans, sendo o primeiro o <i>root span</i>.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>Ligando os três sinais</h3>
+  <div class="fig">
+    <svg viewBox="0 0 700 150" role="img" aria-label="Fluxo de investigação: métrica, exemplar, trace, logs">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <rect x="10" y="40" width="140" height="56" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="80" y="63" fill="#1B2632" font-weight="600">Métrica</text><text x="80" y="82" fill="#677A8E">erro 4% às 14:02</text>
+        <rect x="190" y="40" width="140" height="56" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="260" y="63" fill="#5A4BD1" font-weight="600">Exemplar</text><text x="260" y="82" fill="#677A8E">trace_id 4bf9…</text>
+        <rect x="370" y="40" width="140" height="56" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="440" y="63" fill="#1B2632" font-weight="600">Trace</text><text x="440" y="82" fill="#677A8E">span ProvX 30 s</text>
+        <rect x="550" y="40" width="140" height="56" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="620" y="63" fill="#1B2632" font-weight="600">Logs do span</text><text x="620" y="82" fill="#677A8E">mesmo trace_id</text>
+        <text x="350" y="130" fill="#677A8E">todos com o mesmo resource: service.name, service.version, deployment.environment</text>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M150 68H190"/><path d="M330 68H370"/><path d="M510 68H550"/></g>
+    </svg>
+  </div>
+  <p><b>1. Logs estruturados.</b> Em vez de texto livre, cada log é um registro com campos (JSON). Remove o "não consigo filtrar". No .NET, use message templates do <code>ILogger</code>, não interpolação:</p>
+<pre>// Ruim: vira só texto, o order_id se perde dentro da string
+logger.LogError($"Payment failed for order {orderId}");
+
+// Bom: OrderId e Provider viram campos pesquisáveis
+logger.LogError("Payment failed for order {OrderId} with {Provider}", orderId, provider);</pre>
+  <p><b>2. trace_id e span_id em todo log.</b> O SDK do OpenTelemetry injeta o Trace ID e o Span ID nos registros de log. No .NET, quando o log é exportado pelo OpenTelemetry, o <code>ILogger</code> já sai com o TraceId e SpanId da <code>Activity</code> atual. Remove o "não sei que linha é de que requisição":</p>
+<pre>{ "timestamp": "2026-11-30T14:02:11Z", "severity": "Error",
+  "body": "Payment failed for order {OrderId} with {Provider}",
+  "OrderId": 98123, "Provider": "ProvX",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736", "span_id": "00f067aa0ba902b7",
+  "resource": { "service.name": "payment-service", "service.version": "2.4.1" } }</pre>
+  <p><b>3. Traces com context propagation.</b> O trace_id viaja nos headers HTTP (<code>traceparent</code>) de serviço em serviço, então o trace mostra o caminho todo. Remove o "cada serviço é uma ilha". (Lição de tracing.)</p>
+  <p><b>4. Exemplars.</b> Um exemplar é uma amostra de requisição real (com trace_id) anexada a um ponto de uma métrica, tipo histograma. No Grafana aparece como uma estrela no gráfico: você clica no pico de latência e cai no trace daquela requisição. Remove o "vejo o pico mas não acho um exemplo".</p>
+  <p><b>5. O mesmo resource em todos os sinais.</b> <code>service.name</code>, <code>service.version</code>, <code>deployment.environment.name</code> iguais em métricas, logs e traces. É isso que deixa o backend pular de um sinal para o outro. (Na Datadog isso se chama <i>unified service tagging</i>: <code>env</code>, <code>service</code>, <code>version</code>.)</p>
+  <h3>Voltando ao exemplo</h3>
+  <p>Erro 4% às 14:02 → clica num exemplar → trace mostra o span do <code>payment-service</code> chamando ProvX com timeout de 30 s → logs do mesmo trace_id dizem "connection pool exhausted". 3 minutos em vez de 40.</p>
+  <div class="key"><b>Span events e baggage.</b> Um <i>span event</i> é um log estruturado preso a um span num instante (ex.: "retry 2"). <i>Baggage</i> é um conjunto chave-valor que viaja junto com o contexto entre serviços (ex.: <code>tenant.id</code>), mas não vai para os spans a menos que você copie. Nunca ponha credenciais ou dados pessoais em baggage: ele pode vazar para serviços de terceiros.</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como falar na entrevista</h2>
+  <p>"Logs, metrics and traces: when do you use each?"</p>
+<pre>"Metrics are cheap aggregated numbers, so I use them for dashboards and
+alerting: rate, errors, latency percentiles. They tell me that something is
+wrong and since when. Traces show the path of a single request across
+services and where the time went, so they tell me where. Logs give the
+detail of a specific event, so they tell me what exactly happened.
+
+The value is in connecting them. I use structured logs with the trace ID
+in every line, the same service name and version on all signals, and
+exemplars on latency histograms. So the flow is: alert on a metric, jump to
+an example trace, then read the logs of the failing span."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>Métrica</dt><dd>Medida numérica agregada ao longo do tempo (contador, gauge, histograma).</dd>
+    <dt>Log</dt><dd>Registro com timestamp de um evento. <span class="avoid">Evite: "print".</span></dd>
+    <dt>Log estruturado</dt><dd>Log com campos chave-valor (JSON), filtrável por campo.</dd>
+    <dt>Span</dt><dd>Uma unidade de trabalho com nome, início, fim, atributos e status.</dd>
+    <dt>Trace</dt><dd>Conjunto de spans com o mesmo trace_id: o caminho de uma requisição.</dd>
+    <dt>Profile</dt><dd>Registro do uso de CPU/memória no nível do código.</dd>
+    <dt>Correlação</dt><dd>Ligar sinais diferentes pelo mesmo trace_id e resource.</dd>
+    <dt>Exemplar</dt><dd>Amostra de uma requisição (com trace_id) presa a um ponto de métrica.</dd>
+    <dt>Resource</dt><dd>Atributos de quem gerou a telemetria (service.name, versão, host, pod).</dd>
+    <dt>Span event</dt><dd>Log estruturado dentro de um span, num instante.</dd>
+    <dt>Baggage</dt><dd>Chave-valor que viaja com o contexto entre serviços.</dd>
+    <dt>MELT</dt><dd>Metrics, Events, Logs, Traces: sigla usada por alguns vendors.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">Você precisa de um alerta quando a taxa de erro passar de 1% por 5 minutos. Qual sinal usar como base?</p>
+    <button class="opt" data-i="0">Traces, porque têm mais detalhe.</button>
+    <button class="opt" data-i="1">Métricas, porque são agregadas, baratas e feitas para séries no tempo.</button>
+    <button class="opt" data-i="2">Logs, contando linhas com grep.</button>
+    <div class="why">Alertas são sobre taxas ao longo do tempo: é o trabalho das métricas. Traces costumam ser amostrados, então contar traces dá número errado.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">Um log diz "Timeout calling inventory". O que mais ajuda a achar a causa?</p>
+    <button class="opt" data-i="0">Aumentar o nível de log para Debug em produção.</button>
+    <button class="opt" data-i="1">Adicionar a hora com milissegundos.</button>
+    <button class="opt" data-i="2">Ter o trace_id no log, para abrir o trace e ver o span do inventory e os logs dele.</button>
+    <div class="why">O trace_id liga o log ao trace inteiro, incluindo o que aconteceu no outro serviço. Mais volume de log não resolve a falta de correlação.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">Por que <code>logger.LogInformation("User {UserId} logged in", id)</code> é melhor que <code>$"User {id} logged in"</code>?</p>
+    <button class="opt" data-i="0">Porque UserId vira um campo estruturado, filtrável, e o template agrupa logs iguais.</button>
+    <button class="opt" data-i="1">Porque é mais rápido de digitar.</button>
+    <button class="opt" data-i="2">Não há diferença; o resultado é o mesmo texto.</button>
+    <div class="why">Com message template, o provider guarda o template e os valores como campos. Com interpolação, o valor some dentro da string.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry: Signals</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry: Context propagation (trace_id em logs)</a></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/baggage/">OpenTelemetry: Baggage</a></li>
+    <li><a href="https://grafana.com/docs/grafana/latest/fundamentals/exemplars/">Grafana: Introduction to exemplars</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel">Microsoft Learn: .NET observability with OpenTelemetry</a></li>
+    <li><a href="https://docs.datadoghq.com/getting_started/tagging/unified_service_tagging/">Datadog: Unified service tagging</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>Logs, metrics and traces: the signals and how they connect</h1>
+<p class="promise">By the end you know which question each signal answers, what each one costs, and how trace_id, structured logs, exemplars and resources tie the three into one investigation.</p>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>Checkout errors at 14:02</h3>
+  <p><code>checkout-api</code> runs 40 replicas and calls <code>payment-service</code> (20 replicas) and <code>inventory-service</code>. At 14:02 the error-rate chart jumps from 0.2% to 4%. The team has a metrics dashboard and plain-text logs from each service, like:</p>
+<pre>2026-11-30 14:02:11 ERROR Payment failed for order
+2026-11-30 14:02:11 INFO  Order 98123 created
+2026-11-30 14:02:12 ERROR Timeout calling inventory</pre>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>Three pieces of the story that don't fit</h3>
+  <ul>
+    <li>The <b>metric</b> says <i>how much</i> and <i>when</i>: 4% errors since 14:02. It doesn't say <i>which</i> request or <i>why</i>.</li>
+    <li>The <b>logs</b> have detail, but "Payment failed for order" has no order number and no ID linking it to the <code>payment-service</code> line. With 60 replicas writing at once, you can't tell which line belongs to which request.</li>
+    <li>Nothing shows the <b>path</b> of a request: did it go through checkout, call payment, which called an external provider that took 30 s?</li>
+  </ul>
+  <p>You spend 40 minutes grepping by approximate time across 3 services and guessing.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p>Each kind of data answers a different question and, alone, loses context:</p>
+  <ul>
+    <li>A metric is <b>aggregated</b> by nature: it sums and counts events over an interval. Cheap, but without the individual request.</li>
+    <li>A free-text log is <b>unstructured</b>: you can't filter by field. And without a shared ID, it's <b>uncorrelated</b>.</li>
+    <li>In a distributed system, the cause is often in <b>another service</b>. Without something that follows the request, each service is an island.</li>
+  </ul>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>Telemetry signals</b> (the "three pillars"): <b>metrics</b>, <b>logs</b> and <b>traces</b>. OpenTelemetry currently supports traces, metrics, logs and baggage, with <b>profiles</b> in development.</div>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;margin:12px 0">
+    <tr style="border-bottom:1px solid var(--line2)"><th align="left" style="padding:6px">Signal</th><th align="left" style="padding:6px">Answers</th><th align="left" style="padding:6px">Cost / cardinality</th><th align="left" style="padding:6px">Example</th></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Metric</b></td><td style="padding:6px">How much? How often? Getting worse?</td><td style="padding:6px">Cheap, fixed size; bad with high cardinality</td><td style="padding:6px"><code>http.server.request.duration</code> by route</td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Log</b></td><td style="padding:6px">What exactly happened in this event?</td><td style="padding:6px">Grows with volume; handles high cardinality</td><td style="padding:6px">"Payment declined" with <code>order_id</code></td></tr>
+    <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px"><b>Trace</b></td><td style="padding:6px">Where did the request go and where did it spend time?</td><td style="padding:6px">Expensive at volume; hence sampling</td><td style="padding:6px">checkout → payment → ProvX (8 s)</td></tr>
+    <tr><td style="padding:6px"><b>Profile</b></td><td style="padding:6px">Which line of code burns CPU/memory?</td><td style="padding:6px">Continuous, sampled</td><td style="padding:6px">60% of CPU in JSON serialization</td></tr>
+  </table>
+  <p>OpenTelemetry definitions: <b>metrics</b> are aggregations of numeric data over a period of time; a <b>log</b> is a timestamped message, not necessarily tied to a request; a <b>span</b> is a unit of work; a <b>trace</b> is the path of a request through services, made of spans, the first being the <i>root span</i>.</p>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>Connecting the three signals</h3>
+  <div class="fig">
+    <svg viewBox="0 0 700 150" role="img" aria-label="Investigation flow: metric, exemplar, trace, logs">
+      <g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+        <rect x="10" y="40" width="140" height="56" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="80" y="63" fill="#1B2632" font-weight="600">Metric</text><text x="80" y="82" fill="#677A8E">4% errors at 14:02</text>
+        <rect x="190" y="40" width="140" height="56" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="260" y="63" fill="#5A4BD1" font-weight="600">Exemplar</text><text x="260" y="82" fill="#677A8E">trace_id 4bf9…</text>
+        <rect x="370" y="40" width="140" height="56" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="440" y="63" fill="#1B2632" font-weight="600">Trace</text><text x="440" y="82" fill="#677A8E">ProvX span 30 s</text>
+        <rect x="550" y="40" width="140" height="56" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="620" y="63" fill="#1B2632" font-weight="600">Span's logs</text><text x="620" y="82" fill="#677A8E">same trace_id</text>
+        <text x="350" y="130" fill="#677A8E">all with the same resource: service.name, service.version, deployment.environment</text>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M150 68H190"/><path d="M330 68H370"/><path d="M510 68H550"/></g>
+    </svg>
+  </div>
+  <p><b>1. Structured logs.</b> Instead of free text, each log is a record with fields (JSON). It removes "I can't filter". In .NET, use <code>ILogger</code> message templates, not interpolation:</p>
+<pre>// Bad: becomes plain text, the order id is lost inside the string
+logger.LogError($"Payment failed for order {orderId}");
+
+// Good: OrderId and Provider become searchable fields
+logger.LogError("Payment failed for order {OrderId} with {Provider}", orderId, provider);</pre>
+  <p><b>2. trace_id and span_id on every log.</b> The OpenTelemetry SDK injects the Trace ID and Span ID into log records. In .NET, when logs are exported through OpenTelemetry, <code>ILogger</code> records carry the TraceId and SpanId of the current <code>Activity</code>. It removes "I don't know which line belongs to which request":</p>
+<pre>{ "timestamp": "2026-11-30T14:02:11Z", "severity": "Error",
+  "body": "Payment failed for order {OrderId} with {Provider}",
+  "OrderId": 98123, "Provider": "ProvX",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736", "span_id": "00f067aa0ba902b7",
+  "resource": { "service.name": "payment-service", "service.version": "2.4.1" } }</pre>
+  <p><b>3. Traces with context propagation.</b> The trace_id travels in HTTP headers (<code>traceparent</code>) from service to service, so the trace shows the whole path. It removes "each service is an island". (Tracing lesson.)</p>
+  <p><b>4. Exemplars.</b> An exemplar is a real request sample (with its trace_id) attached to a metric data point, typically a histogram. In Grafana it shows as a star on the chart: you click the latency spike and land on that request's trace. It removes "I see the spike but can't find an example".</p>
+  <p><b>5. The same resource on every signal.</b> <code>service.name</code>, <code>service.version</code>, <code>deployment.environment.name</code> identical on metrics, logs and traces. That's what lets the backend jump between signals. (Datadog calls this <i>unified service tagging</i>: <code>env</code>, <code>service</code>, <code>version</code>.)</p>
+  <h3>Back to the example</h3>
+  <p>4% errors at 14:02 → click an exemplar → the trace shows the <code>payment-service</code> span calling ProvX with a 30 s timeout → logs with the same trace_id say "connection pool exhausted". 3 minutes instead of 40.</p>
+  <div class="key"><b>Span events and baggage.</b> A <i>span event</i> is a structured log attached to a span at a point in time (e.g. "retry 2"). <i>Baggage</i> is a key-value set that travels with the context across services (e.g. <code>tenant.id</code>), but it isn't added to spans unless you copy it. Never put credentials or personal data in baggage: it can leak to third-party services.</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to say it in an interview</h2>
+  <p>"Logs, metrics and traces: when do you use each?"</p>
+<pre>"Metrics are cheap aggregated numbers, so I use them for dashboards and
+alerting: rate, errors, latency percentiles. They tell me that something is
+wrong and since when. Traces show the path of a single request across
+services and where the time went, so they tell me where. Logs give the
+detail of a specific event, so they tell me what exactly happened.
+
+The value is in connecting them. I use structured logs with the trace ID
+in every line, the same service name and version on all signals, and
+exemplars on latency histograms. So the flow is: alert on a metric, jump to
+an example trace, then read the logs of the failing span."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>Metric</dt><dd>Numeric measurement aggregated over time (counter, gauge, histogram).</dd>
+    <dt>Log</dt><dd>Timestamped record of an event. <span class="avoid">Avoid: "print".</span></dd>
+    <dt>Structured log</dt><dd>Log with key-value fields (JSON), filterable by field.</dd>
+    <dt>Span</dt><dd>A unit of work with name, start, end, attributes and status.</dd>
+    <dt>Trace</dt><dd>Set of spans sharing a trace_id: the path of one request.</dd>
+    <dt>Profile</dt><dd>Record of CPU/memory usage at the code level.</dd>
+    <dt>Correlation</dt><dd>Linking different signals through the same trace_id and resource.</dd>
+    <dt>Exemplar</dt><dd>A request sample (with trace_id) attached to a metric data point.</dd>
+    <dt>Resource</dt><dd>Attributes of whoever produced the telemetry (service.name, version, host, pod).</dd>
+    <dt>Span event</dt><dd>Structured log inside a span, at a point in time.</dd>
+    <dt>Baggage</dt><dd>Key-value data that travels with the context across services.</dd>
+    <dt>MELT</dt><dd>Metrics, Events, Logs, Traces: acronym used by some vendors.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t">You need an alert when the error rate goes above 1% for 5 minutes. Which signal do you base it on?</p>
+    <button class="opt" data-i="0">Traces, because they have more detail.</button>
+    <button class="opt" data-i="1">Metrics, because they are aggregated, cheap and built for time series.</button>
+    <button class="opt" data-i="2">Logs, counting lines with grep.</button>
+    <div class="why">Alerts are about rates over time: that's the job of metrics. Traces are usually sampled, so counting traces gives the wrong number.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">A log says "Timeout calling inventory". What helps most to find the cause?</p>
+    <button class="opt" data-i="0">Raising the log level to Debug in production.</button>
+    <button class="opt" data-i="1">Adding milliseconds to the timestamp.</button>
+    <button class="opt" data-i="2">Having the trace_id on the log, to open the trace and see the inventory span and its logs.</button>
+    <div class="why">The trace_id links the log to the whole trace, including what happened in the other service. More log volume doesn't fix missing correlation.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">Why is <code>logger.LogInformation("User {UserId} logged in", id)</code> better than <code>$"User {id} logged in"</code>?</p>
+    <button class="opt" data-i="0">Because UserId becomes a structured, filterable field, and the template groups identical logs.</button>
+    <button class="opt" data-i="1">Because it's faster to type.</button>
+    <button class="opt" data-i="2">No difference; the result is the same text.</button>
+    <div class="why">With a message template, the provider keeps the template and the values as fields. With interpolation, the value disappears into the string.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry: Signals</a> <span class="next">read next</span></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry: Context propagation (trace_id in logs)</a></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/signals/baggage/">OpenTelemetry: Baggage</a></li>
+    <li><a href="https://grafana.com/docs/grafana/latest/fundamentals/exemplars/">Grafana: Introduction to exemplars</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel">Microsoft Learn: .NET observability with OpenTelemetry</a></li>
+    <li><a href="https://docs.datadoghq.com/getting_started/tagging/unified_service_tagging/">Datadog: Unified service tagging</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>

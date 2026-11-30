@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenTelemetry in .NET in practice</title>
+<script type="application/json" id="lesson-meta">{"title":"OpenTelemetry in .NET in practice","title_pt":"OpenTelemetry no .NET na prática","area":"Observability","group":"4. OpenTelemetry","group_pt":"4. OpenTelemetry","order":7,"status":"new","updated":"2026-11-30"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>OpenTelemetry no .NET na prática</h1>
+<p class="promise">No fim você configura traces, métricas e logs numa API ASP.NET Core exportando por OTLP, sabe por que um span customizado "some", e troca o destino (Aspire Dashboard, Collector, Azure Monitor, Datadog) sem mexer no código de negócio.</p>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>Uma API sem telemetria</h3>
+  <p>A <code>orders-api</code> (ASP.NET Core, .NET 8) tem um endpoint <code>POST /orders</code> que grava no SQL Server e chama a <code>payment-api</code> por <code>HttpClient</code>. Você quer, localmente, ver traces, métricas e logs; em produção, mandar tudo para o Collector da empresa.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Os erros clássicos da primeira configuração</h3>
+  <ul>
+    <li>Você cria <code>new ActivitySource("Orders.Api")</code>, chama <code>StartActivity</code>, e o span nunca aparece. <code>activity</code> vem <code>null</code>.</li>
+    <li>Você cria um <code>Meter</code> com um counter, e a métrica não chega no backend.</li>
+    <li>No backend, tudo aparece como <code>unknown_service:dotnet</code>.</li>
+    <li>Os logs chegam, mas sem trace_id; não dá para pular do trace para o log.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>No .NET, quem <b>gera</b> a telemetria são APIs do próprio runtime, não do OpenTelemetry:</p>
+  <div class="fig">
+    <svg viewBox="0 0 700 160" role="img" aria-label="APIs do .NET são escutadas pelo SDK do OpenTelemetry, que exporta por OTLP">
+      <g font-family="Onest,sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="15" width="200" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="110" y="36" fill="#263444">ActivitySource / Activity (traces)</text>
+        <rect x="10" y="63" width="200" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="110" y="84" fill="#263444">Meter (métricas)</text>
+        <rect x="10" y="111" width="200" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="110" y="132" fill="#263444">ILogger (logs)</text>
+        <rect x="270" y="40" width="190" height="80" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+        <text x="365" y="66" fill="#5A4BD1" font-weight="600">OpenTelemetry SDK</text>
+        <text x="365" y="86" fill="#263444">só escuta o que você</text>
+        <text x="365" y="102" fill="#263444">registrou (AddSource/AddMeter)</text>
+        <rect x="520" y="62" width="170" height="36" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="605" y="84" fill="#263444">OTLP → Collector</text>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M210 32L270 62"/><path d="M210 80H270"/><path d="M210 128L270 98"/><path d="M460 80H520"/></g>
+    </svg>
+  </div>
+  <p><code>StartActivity</code> só cria a Activity se algum <b>listener</b> estiver ouvindo aquela fonte. O SDK só ouve as fontes e meters que você registrar por nome. Sem <code>AddSource("Orders.Api")</code>, ninguém ouve, e o .NET nem aloca a Activity (por isso o <code>?.</code> em <code>activity?.SetTag</code>). O mesmo vale para <code>AddMeter</code>. E o <code>service.name</code> padrão é <code>unknown_service</code> se você não definir o resource.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>OpenTelemetry .NET</b>: o .NET já traz as APIs de instrumentação (<code>ILogger</code>, <code>System.Diagnostics.Metrics.Meter</code>, <code>System.Diagnostics.ActivitySource</code>), então o OTel não precisa de API própria no .NET. O SDK do OTel coleta dessas APIs e das bibliotecas de instrumentação e exporta.</div>
+  <ul>
+    <li><b>ActivitySource</b> = tracer; <b>Activity</b> = span; <b>Activity.SetTag</b> = atributo; <b>ActivityKind</b> = span kind.</li>
+    <li><b>Meter</b> = meter; <b>Counter&lt;T&gt;</b>, <b>Histogram&lt;T&gt;</b>, <b>UpDownCounter&lt;T&gt;</b>, <b>ObservableGauge&lt;T&gt;</b> = instrumentos.</li>
+    <li><b>ILogger</b> = logs; com o provider do OTel, cada log sai com o TraceId/SpanId da Activity atual.</li>
+  </ul>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>1. Pacotes</h3>
+<pre>dotnet add package OpenTelemetry.Extensions.Hosting
+dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
+dotnet add package OpenTelemetry.Instrumentation.AspNetCore
+dotnet add package OpenTelemetry.Instrumentation.Http</pre>
+  <h3>2. Program.cs</h3>
+<pre>using System.Diagnostics;
+using System.Diagnostics.Metrics;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Telemetria própria
+var ordersSource = new ActivitySource("Orders.Api");
+var ordersMeter = new Meter("Orders.Api", "1.0.0");
+var ordersCreated = ordersMeter.CreateCounter&lt;long&gt;("orders.created", "{order}");
+
+// Logs com trace_id
+builder.Logging.AddOpenTelemetry(logging =&gt;
+{
+    logging.IncludeFormattedMessage = true;
+    logging.IncludeScopes = true;
+    logging.AddOtlpExporter();
+});
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r =&gt; r.AddService(
+        serviceName: "orders-api",                    // resolve unknown_service
+        serviceVersion: "2.4.1"))
+    .WithTracing(tracing =&gt; tracing
+        .AddAspNetCoreInstrumentation()               // span Server de cada request
+        .AddHttpClientInstrumentation()               // span Client + traceparent
+        .AddSource(ordersSource.Name)                 // resolve o span que "some"
+        .AddOtlpExporter())
+    .WithMetrics(metrics =&gt; metrics
+        .AddAspNetCoreInstrumentation()
+        .AddMeter("Microsoft.AspNetCore.Hosting")     // http.server.request.duration
+        .AddMeter("Microsoft.AspNetCore.Server.Kestrel")
+        .AddMeter(ordersMeter.Name)                   // resolve a métrica que não chega
+        .AddOtlpExporter());
+
+var app = builder.Build();
+
+app.MapPost("/orders", async (CreateOrder cmd, ILogger&lt;Program&gt; logger, IHttpClientFactory http) =&gt;
+{
+    using var activity = ordersSource.StartActivity("CreateOrder");
+    activity?.SetTag("order.items", cmd.Items.Count);
+
+    var payment = await http.CreateClient("payment").PostAsJsonAsync("/charge", cmd);
+    ordersCreated.Add(1, new KeyValuePair&lt;string, object?&gt;("outcome",
+        payment.IsSuccessStatusCode ? "ok" : "error"));
+
+    logger.LogInformation("Order created with {ItemCount} items", cmd.Items.Count);
+    return Results.Created();
+});
+
+app.Run();</pre>
+  <h3>3. Configuração por variáveis de ambiente (padrão OTel)</h3>
+<pre>OTEL_SERVICE_NAME=orders-api
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=2.4.1</pre>
+  <p>O endpoint muda por ambiente; o código não. Em produção aponta para o Collector (agent no nó ou gateway).</p>
+  <h3>4. Ver localmente: Aspire Dashboard</h3>
+<pre>docker run --rm -it -p 18888:18888 -p 4317:18889 --name aspire-dashboard \
+  mcr.microsoft.com/dotnet/aspire-dashboard:latest</pre>
+  <p>Abra <code>http://localhost:18888</code>: traces, métricas (histogramas com P50/P90/P99 e exemplars) e logs estruturados. A Microsoft avisa que é ferramenta de desenvolvimento, não de monitoramento em produção.</p>
+  <h3>5. Trocar o destino sem mexer no negócio</h3>
+  <ul>
+    <li><b>Collector</b>: só o <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>.</li>
+    <li><b>Azure Monitor / Application Insights</b>: pacote <code>Azure.Monitor.OpenTelemetry.AspNetCore</code> e <code>builder.Services.AddOpenTelemetry().UseAzureMonitor();</code>, com a connection string em <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code>. Seus <code>AddSource</code>/<code>AddMeter</code> continuam iguais.</li>
+    <li><b>Datadog</b>: mandar OTLP para o Datadog Agent ou para um Collector com o exporter <code>datadog</code>; a Datadog mapeia <code>service.name</code>, <code>service.version</code> e ambiente para as tags <code>service</code>, <code>version</code>, <code>env</code>.</li>
+  </ul>
+  <h3>6. Zero-code</h3>
+  <p>Sem acesso ao código (ou para começar rápido), a <b>OpenTelemetry .NET Automatic Instrumentation</b> injeta a instrumentação por startup hook. A doc da Microsoft lista três caminhos no .NET: explícito no código (o mais poderoso), fora do processo via EventPipe (<code>dotnet-monitor</code>) e por startup hook.</p>
+  <div class="key"><b>Checklist de produção:</b> service.name e versão definidos; AddSource/AddMeter de tudo que é seu; message templates no ILogger; nada de user_id em tags de métrica; exporter Console só em dev; sampling definido (ex.: <code>SetSampler(new ParentBasedSampler(new TraceIdRatioBasedSampler(0.1)))</code> para 10% respeitando a decisão do pai).</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>Como falar na entrevista</h2>
+  <p>"How would you add observability to a .NET API?"</p>
+<pre>"In .NET the instrumentation APIs are built into the runtime: ActivitySource
+and Activity for traces, Meter for metrics, and ILogger for logs. I add the
+OpenTelemetry SDK with AddOpenTelemetry, set the resource with the service
+name and version, turn on ASP.NET Core and HttpClient instrumentation, which
+also propagates the traceparent header, and register my own ActivitySource
+and Meter by name, because the SDK only listens to what you register.
+
+I export over OTLP and configure the endpoint with environment variables,
+so locally it goes to the Aspire dashboard and in production to an
+OpenTelemetry Collector. The business code doesn't change if we move from
+Datadog to Grafana or Azure Monitor."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>ActivitySource</dt><dd>Fonte de spans no .NET (o tracer do OTel).</dd>
+    <dt>Activity</dt><dd>Um span no .NET. <span class="avoid">Evite: "thread" ou "task".</span></dd>
+    <dt>Meter</dt><dd>Fábrica de instrumentos de métrica no .NET.</dd>
+    <dt>AddSource / AddMeter</dt><dd>Registram no SDK quais fontes e meters escutar.</dd>
+    <dt>Instrumentation library</dt><dd>Pacote que cria spans/métricas para uma biblioteca (AspNetCore, Http, SqlClient).</dd>
+    <dt>OTEL_SERVICE_NAME</dt><dd>Variável padrão que define service.name.</dd>
+    <dt>OTEL_EXPORTER_OTLP_ENDPOINT</dt><dd>Variável padrão com o destino OTLP.</dd>
+    <dt>Aspire Dashboard</dt><dd>UI local que recebe OTLP; só para desenvolvimento.</dd>
+    <dt>ParentBasedSampler</dt><dd>Sampler que segue a decisão do span pai, e usa outro sampler no root.</dd>
+    <dt>Startup hook</dt><dd>Mecanismo do .NET usado pela instrumentação automática.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t"><code>Source.StartActivity("Charge")</code> sempre retorna null. Causa mais provável?</p>
+    <button class="opt" data-i="0">Falta <code>await</code> antes do StartActivity.</button>
+    <button class="opt" data-i="1">O nome da ActivitySource não foi registrado com <code>AddSource</code>, então não há listener.</button>
+    <button class="opt" data-i="2">O OTLP está usando HTTP em vez de gRPC.</button>
+    <div class="why">Sem listener para a fonte, o .NET não cria a Activity. É otimização: nenhum custo quando ninguém escuta.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">A empresa troca do Datadog para Grafana Cloud. O que muda numa app bem configurada com OTel?</p>
+    <button class="opt" data-i="0">Todos os <code>StartActivity</code> e <code>CreateCounter</code>.</button>
+    <button class="opt" data-i="1">Os nomes dos atributos.</button>
+    <button class="opt" data-i="2">Só o exporter/endpoint (ou só a config do Collector).</button>
+    <div class="why">O código usa APIs padrão; o destino é configuração. Com Collector no meio, nem a app muda.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">O que faz <code>ParentBasedSampler(new TraceIdRatioBasedSampler(0.1))</code>?</p>
+    <button class="opt" data-i="0">No root span amostra 10% pelo trace_id; nos filhos segue a decisão que veio do pai.</button>
+    <button class="opt" data-i="1">Guarda 10% dos spans de cada trace, aleatoriamente.</button>
+    <button class="opt" data-i="2">Guarda todos os erros e 10% do resto.</button>
+    <div class="why">Seguir o pai mantém traces completos entre serviços. Guardar erros por regra seria tail sampling.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-otlp-example">Microsoft Learn: exemplo OTLP com Aspire Dashboard</a> <span class="next">ler a seguir</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel">Microsoft Learn: .NET observability with OpenTelemetry</a></li>
+    <li><a href="https://opentelemetry.io/docs/languages/dotnet/getting-started/">OpenTelemetry .NET: Getting started</a></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/resources/">OpenTelemetry: Resources (service.name, OTEL_RESOURCE_ATTRIBUTES)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-applicationinsights">Microsoft Learn: Azure Monitor com OpenTelemetry</a></li>
+    <li><a href="https://docs.datadoghq.com/getting_started/tagging/unified_service_tagging/">Datadog: Unified service tagging (atributos OTel)</a></li>
+  </ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>OpenTelemetry in .NET in practice</h1>
+<p class="promise">By the end you can set up traces, metrics and logs in an ASP.NET Core API exporting over OTLP, know why a custom span "disappears", and switch the destination (Aspire Dashboard, Collector, Azure Monitor, Datadog) without touching business code.</p>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>An API without telemetry</h3>
+  <p><code>orders-api</code> (ASP.NET Core, .NET 8) has a <code>POST /orders</code> endpoint that writes to SQL Server and calls <code>payment-api</code> through <code>HttpClient</code>. Locally you want to see traces, metrics and logs; in production, send everything to the company Collector.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>The classic first-setup mistakes</h3>
+  <ul>
+    <li>You create <code>new ActivitySource("Orders.Api")</code>, call <code>StartActivity</code>, and the span never shows up. <code>activity</code> is <code>null</code>.</li>
+    <li>You create a <code>Meter</code> with a counter, and the metric never reaches the backend.</li>
+    <li>In the backend, everything shows up as <code>unknown_service:dotnet</code>.</li>
+    <li>Logs arrive, but without a trace_id; you can't jump from trace to log.</li>
+  </ul>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p>In .NET, the APIs that <b>generate</b> telemetry belong to the runtime itself, not to OpenTelemetry:</p>
+  <div class="fig">
+    <svg viewBox="0 0 700 160" role="img" aria-label=".NET APIs are listened to by the OpenTelemetry SDK, which exports over OTLP">
+      <g font-family="Onest,sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="15" width="200" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="110" y="36" fill="#263444">ActivitySource / Activity (traces)</text>
+        <rect x="10" y="63" width="200" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="110" y="84" fill="#263444">Meter (metrics)</text>
+        <rect x="10" y="111" width="200" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="110" y="132" fill="#263444">ILogger (logs)</text>
+        <rect x="270" y="40" width="190" height="80" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/>
+        <text x="365" y="66" fill="#5A4BD1" font-weight="600">OpenTelemetry SDK</text>
+        <text x="365" y="86" fill="#263444">only listens to what you</text>
+        <text x="365" y="102" fill="#263444">registered (AddSource/AddMeter)</text>
+        <rect x="520" y="62" width="170" height="36" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="605" y="84" fill="#263444">OTLP → Collector</text>
+      </g>
+      <g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M210 32L270 62"/><path d="M210 80H270"/><path d="M210 128L270 98"/><path d="M460 80H520"/></g>
+    </svg>
+  </div>
+  <p><code>StartActivity</code> only creates the Activity if some <b>listener</b> is listening to that source. The SDK only listens to the sources and meters you register by name. Without <code>AddSource("Orders.Api")</code>, nobody listens, and .NET doesn't even allocate the Activity (hence the <code>?.</code> in <code>activity?.SetTag</code>). Same for <code>AddMeter</code>. And the default <code>service.name</code> is <code>unknown_service</code> unless you set the resource.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>OpenTelemetry .NET</b>: .NET already ships the instrumentation APIs (<code>ILogger</code>, <code>System.Diagnostics.Metrics.Meter</code>, <code>System.Diagnostics.ActivitySource</code>), so OTel doesn't need its own API in .NET. The OTel SDK collects from those APIs and from instrumentation libraries, and exports.</div>
+  <ul>
+    <li><b>ActivitySource</b> = tracer; <b>Activity</b> = span; <b>Activity.SetTag</b> = attribute; <b>ActivityKind</b> = span kind.</li>
+    <li><b>Meter</b> = meter; <b>Counter&lt;T&gt;</b>, <b>Histogram&lt;T&gt;</b>, <b>UpDownCounter&lt;T&gt;</b>, <b>ObservableGauge&lt;T&gt;</b> = instruments.</li>
+    <li><b>ILogger</b> = logs; with the OTel provider, each log carries the TraceId/SpanId of the current Activity.</li>
+  </ul>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>1. Packages</h3>
+<pre>dotnet add package OpenTelemetry.Extensions.Hosting
+dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
+dotnet add package OpenTelemetry.Instrumentation.AspNetCore
+dotnet add package OpenTelemetry.Instrumentation.Http</pre>
+  <h3>2. Program.cs</h3>
+<pre>using System.Diagnostics;
+using System.Diagnostics.Metrics;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Your own telemetry
+var ordersSource = new ActivitySource("Orders.Api");
+var ordersMeter = new Meter("Orders.Api", "1.0.0");
+var ordersCreated = ordersMeter.CreateCounter&lt;long&gt;("orders.created", "{order}");
+
+// Logs with trace_id
+builder.Logging.AddOpenTelemetry(logging =&gt;
+{
+    logging.IncludeFormattedMessage = true;
+    logging.IncludeScopes = true;
+    logging.AddOtlpExporter();
+});
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r =&gt; r.AddService(
+        serviceName: "orders-api",                    // fixes unknown_service
+        serviceVersion: "2.4.1"))
+    .WithTracing(tracing =&gt; tracing
+        .AddAspNetCoreInstrumentation()               // Server span per request
+        .AddHttpClientInstrumentation()               // Client span + traceparent
+        .AddSource(ordersSource.Name)                 // fixes the "missing" span
+        .AddOtlpExporter())
+    .WithMetrics(metrics =&gt; metrics
+        .AddAspNetCoreInstrumentation()
+        .AddMeter("Microsoft.AspNetCore.Hosting")     // http.server.request.duration
+        .AddMeter("Microsoft.AspNetCore.Server.Kestrel")
+        .AddMeter(ordersMeter.Name)                   // fixes the metric that never arrives
+        .AddOtlpExporter());
+
+var app = builder.Build();
+
+app.MapPost("/orders", async (CreateOrder cmd, ILogger&lt;Program&gt; logger, IHttpClientFactory http) =&gt;
+{
+    using var activity = ordersSource.StartActivity("CreateOrder");
+    activity?.SetTag("order.items", cmd.Items.Count);
+
+    var payment = await http.CreateClient("payment").PostAsJsonAsync("/charge", cmd);
+    ordersCreated.Add(1, new KeyValuePair&lt;string, object?&gt;("outcome",
+        payment.IsSuccessStatusCode ? "ok" : "error"));
+
+    logger.LogInformation("Order created with {ItemCount} items", cmd.Items.Count);
+    return Results.Created();
+});
+
+app.Run();</pre>
+  <h3>3. Configuration through environment variables (OTel standard)</h3>
+<pre>OTEL_SERVICE_NAME=orders-api
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=2.4.1</pre>
+  <p>The endpoint changes per environment; the code doesn't. In production it points to the Collector (node agent or gateway).</p>
+  <h3>4. See it locally: Aspire Dashboard</h3>
+<pre>docker run --rm -it -p 18888:18888 -p 4317:18889 --name aspire-dashboard \
+  mcr.microsoft.com/dotnet/aspire-dashboard:latest</pre>
+  <p>Open <code>http://localhost:18888</code>: traces, metrics (histograms with P50/P90/P99 and exemplars) and structured logs. Microsoft notes it's a developer tool, not production monitoring.</p>
+  <h3>5. Switch the destination without touching business code</h3>
+  <ul>
+    <li><b>Collector</b>: just <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>.</li>
+    <li><b>Azure Monitor / Application Insights</b>: package <code>Azure.Monitor.OpenTelemetry.AspNetCore</code> and <code>builder.Services.AddOpenTelemetry().UseAzureMonitor();</code>, with the connection string in <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code>. Your <code>AddSource</code>/<code>AddMeter</code> stay the same.</li>
+    <li><b>Datadog</b>: send OTLP to the Datadog Agent or to a Collector with the <code>datadog</code> exporter; Datadog maps <code>service.name</code>, <code>service.version</code> and environment to the <code>service</code>, <code>version</code>, <code>env</code> tags.</li>
+  </ul>
+  <h3>6. Zero-code</h3>
+  <p>Without code access (or to start fast), <b>OpenTelemetry .NET Automatic Instrumentation</b> injects instrumentation through a startup hook. Microsoft's docs list three paths in .NET: explicit in code (the most powerful), out of process via EventPipe (<code>dotnet-monitor</code>), and startup hook.</p>
+  <div class="key"><b>Production checklist:</b> service.name and version set; AddSource/AddMeter for everything of yours; message templates in ILogger; no user_id in metric tags; Console exporter only in dev; sampling defined (e.g. <code>SetSampler(new ParentBasedSampler(new TraceIdRatioBasedSampler(0.1)))</code> for 10% respecting the parent's decision).</div>
+</section>
+
+<section class="sand">
+  <h2><span class="ic">A</span>How to say it in an interview</h2>
+  <p>"How would you add observability to a .NET API?"</p>
+<pre>"In .NET the instrumentation APIs are built into the runtime: ActivitySource
+and Activity for traces, Meter for metrics, and ILogger for logs. I add the
+OpenTelemetry SDK with AddOpenTelemetry, set the resource with the service
+name and version, turn on ASP.NET Core and HttpClient instrumentation, which
+also propagates the traceparent header, and register my own ActivitySource
+and Meter by name, because the SDK only listens to what you register.
+
+I export over OTLP and configure the endpoint with environment variables,
+so locally it goes to the Aspire dashboard and in production to an
+OpenTelemetry Collector. The business code doesn't change if we move from
+Datadog to Grafana or Azure Monitor."</pre>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>ActivitySource</dt><dd>Source of spans in .NET (OTel's tracer).</dd>
+    <dt>Activity</dt><dd>A span in .NET. <span class="avoid">Avoid: "thread" or "task".</span></dd>
+    <dt>Meter</dt><dd>Factory for metric instruments in .NET.</dd>
+    <dt>AddSource / AddMeter</dt><dd>Tell the SDK which sources and meters to listen to.</dd>
+    <dt>Instrumentation library</dt><dd>Package that creates spans/metrics for a library (AspNetCore, Http, SqlClient).</dd>
+    <dt>OTEL_SERVICE_NAME</dt><dd>Standard variable that sets service.name.</dd>
+    <dt>OTEL_EXPORTER_OTLP_ENDPOINT</dt><dd>Standard variable with the OTLP destination.</dd>
+    <dt>Aspire Dashboard</dt><dd>Local UI that receives OTLP; development only.</dd>
+    <dt>ParentBasedSampler</dt><dd>Sampler that follows the parent span's decision and uses another sampler at the root.</dd>
+    <dt>Startup hook</dt><dd>.NET mechanism used by automatic instrumentation.</dd>
+  </dl>
+</section>
+
+<section class="teal" id="check">
+  <h2><span class="ic">?</span>Check</h2>
+  <div class="q" data-answer="1" data-id="q1">
+    <p class="t"><code>Source.StartActivity("Charge")</code> always returns null. Most likely cause?</p>
+    <button class="opt" data-i="0">Missing <code>await</code> before StartActivity.</button>
+    <button class="opt" data-i="1">The ActivitySource name wasn't registered with <code>AddSource</code>, so there is no listener.</button>
+    <button class="opt" data-i="2">OTLP is using HTTP instead of gRPC.</button>
+    <div class="why">With no listener for the source, .NET doesn't create the Activity. It's an optimization: zero cost when nobody listens.</div>
+  </div>
+  <div class="q" data-answer="2" data-id="q2">
+    <p class="t">The company moves from Datadog to Grafana Cloud. What changes in a well-configured OTel app?</p>
+    <button class="opt" data-i="0">Every <code>StartActivity</code> and <code>CreateCounter</code>.</button>
+    <button class="opt" data-i="1">The attribute names.</button>
+    <button class="opt" data-i="2">Only the exporter/endpoint (or only the Collector config).</button>
+    <div class="why">The code uses standard APIs; the destination is configuration. With a Collector in the middle, not even the app changes.</div>
+  </div>
+  <div class="q" data-answer="0" data-id="q3">
+    <p class="t">What does <code>ParentBasedSampler(new TraceIdRatioBasedSampler(0.1))</code> do?</p>
+    <button class="opt" data-i="0">At the root span it samples 10% by trace_id; on children it follows the decision from the parent.</button>
+    <button class="opt" data-i="1">Keeps 10% of the spans of each trace, randomly.</button>
+    <button class="opt" data-i="2">Keeps all errors and 10% of the rest.</button>
+    <div class="why">Following the parent keeps traces complete across services. Keeping errors by rule would be tail sampling.</div>
+  </div>
+</section>
+
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-otlp-example">Microsoft Learn: OTLP example with Aspire Dashboard</a> <span class="next">read next</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel">Microsoft Learn: .NET observability with OpenTelemetry</a></li>
+    <li><a href="https://opentelemetry.io/docs/languages/dotnet/getting-started/">OpenTelemetry .NET: Getting started</a></li>
+    <li><a href="https://opentelemetry.io/docs/concepts/resources/">OpenTelemetry: Resources (service.name, OTEL_RESOURCE_ATTRIBUTES)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-applicationinsights">Microsoft Learn: Azure Monitor with OpenTelemetry</a></li>
+    <li><a href="https://docs.datadoghq.com/getting_started/tagging/unified_service_tagging/">Datadog: Unified service tagging (OTel attributes)</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>
