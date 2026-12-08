@@ -1,0 +1,174 @@
+{
+  "title": "Applied AI Engineer",
+  "title_pt": "Applied AI Engineer",
+  "intro": "What to study to become an Applied AI Engineer, from the base to the interview. Highlighted topics already have a lesson.",
+  "intro_pt": "O que estudar para ser Applied AI Engineer, da base até a entrevista. Tópico destacado já tem lição.",
+  "project": { "name": "Rastrix", "url": "https://github.com/jaugustodev/rastrix" },
+  "stages": [
+    {
+      "id": "engineering-base", "folder": "Engineering base", "state": "prereq",
+      "name": "Engineering base", "name_pt": "Base de engenharia",
+      "topics": [
+        { "title": "Python or TypeScript in a real codebase", "title_pt": "Python ou TypeScript num codebase real" },
+        { "title": "HTTP APIs, streaming and webhooks", "title_pt": "APIs HTTP, streaming e webhooks" },
+        { "title": "SQL and Postgres", "title_pt": "SQL e Postgres" },
+        { "title": "Docker and cloud deploy", "title_pt": "Docker e deploy em cloud" },
+        { "title": "AI coding tools: Claude Code, Cursor", "title_pt": "Ferramentas de código com IA: Claude Code, Cursor" }
+      ]
+    },
+    {
+      "id": "foundations", "folder": "Foundations", "state": "base",
+      "name": "LLM foundations", "name_pt": "Fundamentos de LLM",
+      "topics": [
+        { "title": "Tokens and tokenization", "title_pt": "Tokens e tokenização" },
+        { "title": "Embeddings" },
+        { "title": "Transformer and attention (overview)", "title_pt": "Transformer e atenção (visão geral)" },
+        { "title": "Next-token sampling: temperature, top-p", "title_pt": "Sampling do próximo token: temperature, top-p" },
+        { "title": "Context window and cost per token", "title_pt": "Janela de contexto e custo por token" },
+        { "title": "Pre-training vs post-training (SFT, RLHF)", "title_pt": "Pré-treino vs pós-treino (SFT, RLHF)" },
+        { "title": "Reasoning models", "title_pt": "Modelos de raciocínio (reasoning)" },
+        { "title": "Hallucination and non-determinism", "title_pt": "Alucinação e não determinismo" },
+        { "title": "Choosing a model: closed vs open-weight, benchmarks", "title_pt": "Escolher modelo: fechado vs open-weight, benchmarks" }
+      ]
+    },
+    {
+      "id": "llm-apis", "folder": "LLM APIs", "state": "now",
+      "name": "Working with LLM APIs", "name_pt": "Trabalhando com APIs de LLM",
+      "topics": [
+        { "lesson": "LLM APIs/openrouter" },
+        { "title": "Provider SDKs: OpenAI, Anthropic", "title_pt": "SDKs dos provedores: OpenAI, Anthropic" },
+        { "title": "Streaming responses (SSE)", "title_pt": "Respostas em streaming (SSE)" },
+        { "title": "Structured output (JSON Schema)", "title_pt": "Saída estruturada (JSON Schema)" },
+        { "title": "Tool calling (function calling)" },
+        { "title": "Prompt caching" },
+        { "title": "Retries, timeouts and rate limits", "title_pt": "Retry, timeout e rate limit" },
+        { "title": "Token counting and cost per call", "title_pt": "Contagem de tokens e custo por chamada" },
+        { "title": "Multimodal input: image, audio, PDF", "title_pt": "Entrada multimodal: imagem, áudio, PDF" }
+      ]
+    },
+    {
+      "id": "prompt-context", "folder": "Prompt and Context", "state": "next",
+      "name": "Prompt and context engineering", "name_pt": "Prompt e context engineering",
+      "topics": [
+        { "title": "System prompt and instructions", "title_pt": "System prompt e instruções" },
+        { "title": "Zero-shot and few-shot", "title_pt": "Zero-shot e few-shot" },
+        { "title": "Chain-of-thought" },
+        { "title": "Prompt chaining: split the task", "title_pt": "Prompt chaining: dividir a tarefa" },
+        { "title": "Versioning and testing prompts", "title_pt": "Versionar e testar prompts" },
+        { "title": "Context engineering: what goes in the window", "title_pt": "Context engineering: o que entra na janela" },
+        { "title": "Conversation memory and compaction", "title_pt": "Memória de conversa e compaction" },
+        { "title": "Long context and where it fails", "title_pt": "Contexto longo e onde ele falha" }
+      ]
+    },
+    {
+      "id": "rag", "folder": "RAG", "state": "later",
+      "name": "RAG: retrieval-augmented generation", "name_pt": "RAG: geração aumentada por busca",
+      "topics": [
+        { "title": "RAG architecture", "title_pt": "Arquitetura de RAG" },
+        { "title": "Ingestion and chunking", "title_pt": "Ingestão e chunking" },
+        { "title": "Embedding models", "title_pt": "Modelos de embedding" },
+        { "title": "Vector databases and ANN search (pgvector)", "title_pt": "Banco vetorial e busca ANN (pgvector)" },
+        { "title": "Hybrid search: BM25 + vector, RRF", "title_pt": "Busca híbrida: BM25 + vetor, RRF" },
+        { "title": "Reranking" },
+        { "title": "Query rewriting and HyDE", "title_pt": "Reescrita de query e HyDE" },
+        { "title": "Metadata filters and access control", "title_pt": "Filtros de metadados e controle de acesso" },
+        { "title": "GraphRAG" },
+        { "title": "RAG evaluation: recall@k, faithfulness", "title_pt": "Avaliar RAG: recall@k, faithfulness" }
+      ]
+    },
+    {
+      "id": "agents", "folder": "Agents", "state": "later",
+      "name": "Agents and tool use", "name_pt": "Agentes e uso de ferramentas",
+      "topics": [
+        { "title": "Workflow vs agent", "title_pt": "Workflow vs agente" },
+        { "title": "Workflow patterns: routing, parallel, orchestrator-workers", "title_pt": "Padrões de workflow: routing, paralelo, orchestrator-workers" },
+        { "title": "The agent loop and ReAct", "title_pt": "O loop do agente e ReAct" },
+        { "title": "Tool design for agents", "title_pt": "Design de ferramentas para agentes" },
+        { "title": "MCP: host, client and server", "title_pt": "MCP: host, client e server" },
+        { "title": "State, memory and checkpoints", "title_pt": "Estado, memória e checkpoints" },
+        { "title": "Frameworks: LangGraph, OpenAI Agents SDK, Claude Agent SDK" },
+        { "title": "Multi-agent and sub-agents", "title_pt": "Multi-agente e sub-agentes" },
+        { "title": "Human-in-the-loop and stop conditions", "title_pt": "Human-in-the-loop e condição de parada" },
+        { "title": "Agentic RAG", "title_pt": "RAG agêntico" }
+      ]
+    },
+    {
+      "id": "evals", "folder": "Evals", "state": "later",
+      "name": "Evals", "name_pt": "Evals (avaliação)",
+      "topics": [
+        { "title": "Error analysis on traces", "title_pt": "Análise de erros nos traces" },
+        { "title": "Golden datasets", "title_pt": "Golden dataset" },
+        { "title": "Code-based evals (assertions)", "title_pt": "Evals por código (asserts)" },
+        { "title": "LLM-as-judge and aligning it with humans", "title_pt": "LLM-as-judge e calibrar com humanos" },
+        { "title": "Eval tools: Ragas, DeepEval, Promptfoo", "title_pt": "Ferramentas: Ragas, DeepEval, Promptfoo" },
+        { "title": "Evaluating agents: trajectory vs outcome, pass@k", "title_pt": "Avaliar agentes: trajetória vs resultado, pass@k" },
+        { "title": "Regression evals in CI", "title_pt": "Evals de regressão no CI" },
+        { "title": "Online evals and A/B tests", "title_pt": "Evals online e teste A/B" }
+      ]
+    },
+    {
+      "id": "production", "folder": "Production", "state": "later",
+      "name": "Production and LLMOps", "name_pt": "Produção e LLMOps",
+      "topics": [
+        { "title": "Tracing and observability (OpenTelemetry GenAI, Langfuse)", "title_pt": "Tracing e observabilidade (OpenTelemetry GenAI, Langfuse)" },
+        { "title": "Latency: TTFT and tokens per second", "title_pt": "Latência: TTFT e tokens por segundo" },
+        { "title": "Cost control and budgets", "title_pt": "Controle de custo e orçamento" },
+        { "title": "Semantic cache", "title_pt": "Cache semântico" },
+        { "title": "Model routing and AI gateway", "title_pt": "Roteamento de modelo e AI gateway" },
+        { "title": "Fallbacks, circuit breakers and rollback", "title_pt": "Fallback, circuit breaker e rollback" },
+        { "title": "User feedback loops", "title_pt": "Feedback do usuário" },
+        { "title": "Drift and silent regressions", "title_pt": "Drift e regressões silenciosas" },
+        { "title": "Deploy and SLOs", "title_pt": "Deploy e SLOs" }
+      ]
+    },
+    {
+      "id": "security", "folder": "Security", "state": "later",
+      "name": "Security and guardrails", "name_pt": "Segurança e guardrails",
+      "topics": [
+        { "title": "Prompt injection: direct and indirect", "title_pt": "Prompt injection: direta e indireta" },
+        { "title": "Jailbreaks and prompt leaking", "title_pt": "Jailbreak e vazamento de prompt" },
+        { "title": "OWASP Top 10 for LLM apps", "title_pt": "OWASP Top 10 para apps de LLM" },
+        { "title": "Input and output guardrails", "title_pt": "Guardrails de entrada e saída" },
+        { "title": "Tool permissions and the lethal trifecta", "title_pt": "Permissão de ferramentas e a lethal trifecta" },
+        { "title": "PII and data privacy", "title_pt": "PII e privacidade de dados" },
+        { "title": "Red teaming" }
+      ]
+    },
+    {
+      "id": "adaptation", "folder": "Model adaptation", "state": "later",
+      "name": "Model adaptation and inference", "name_pt": "Adaptação de modelo e inferência",
+      "topics": [
+        { "title": "Prompt vs RAG vs fine-tuning", "title_pt": "Prompt vs RAG vs fine-tuning" },
+        { "title": "Fine-tuning: SFT and LoRA", "title_pt": "Fine-tuning: SFT e LoRA" },
+        { "title": "Preference tuning: RLHF, DPO", "title_pt": "Ajuste por preferência: RLHF, DPO" },
+        { "title": "Synthetic data and distillation", "title_pt": "Dados sintéticos e distillation" },
+        { "title": "Open-weight models and running locally (Ollama)", "title_pt": "Modelos open-weight e rodar local (Ollama)" },
+        { "title": "Quantization", "title_pt": "Quantização" },
+        { "title": "Inference: KV cache, batching, vLLM", "title_pt": "Inferência: KV cache, batching, vLLM" }
+      ]
+    },
+    {
+      "id": "interview", "folder": "AI System Design", "state": "later",
+      "name": "AI system design interviews", "name_pt": "Entrevista de AI system design",
+      "topics": [
+        { "title": "A system design script for AI", "title_pt": "Roteiro de system design de IA" },
+        { "title": "Design a production RAG", "title_pt": "Desenhar um RAG em produção" },
+        { "title": "Design an agent with evals", "title_pt": "Desenhar um agente com evals" },
+        { "title": "Estimate cost, latency and capacity", "title_pt": "Estimar custo, latência e capacidade" },
+        { "title": "AI-assisted coding round and take-home", "title_pt": "Rodada de coding com IA e take-home" },
+        { "title": "Telling the Rastrix project story", "title_pt": "Contar a história do projeto Rastrix" }
+      ]
+    }
+  ],
+  "sources": [
+    { "name": "Chip Huyen, AI Engineering (O'Reilly), table of contents", "url": "https://github.com/chiphuyen/aie-book/blob/main/ToC.md" },
+    { "name": "roadmap.sh, AI Engineer", "url": "https://roadmap.sh/ai-engineer" },
+    { "name": "Maxime Labonne, LLM Course: The LLM Engineer", "url": "https://github.com/mlabonne/llm-course" },
+    { "name": "Anthropic, Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents" },
+    { "name": "Anthropic, Effective context engineering for AI agents", "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" },
+    { "name": "Anthropic job post: Applied AI Engineer, Commercial", "url": "https://job-boards.greenhouse.io/anthropic/jobs/5483945008" },
+    { "name": "Landed, Applied AI Engineer roadmap", "url": "https://www.landed.jobs/resources/roadmaps/applied-ai-engineer" },
+    { "name": "Landed, awesome-ai-engineer-interview", "url": "https://github.com/landedjobs/awesome-ai-engineer-interview" },
+    { "name": "Latent Space, The 2025 AI Engineering Reading List", "url": "https://www.latent.space/p/2025-papers" }
+  ]
+}

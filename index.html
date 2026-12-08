@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applied AI Engineer</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('study-theme')}catch(e){}
+if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);
+var l=null;try{l=localStorage.getItem('study-lang')}catch(e){}document.documentElement.setAttribute('data-ui',l==='en'?'en':'pt')})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--subtle:#F5F7F9;--hover:#EAEFF4;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;--line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;--blue:#3767A8;--blue-bg:#EAF0F8;--amber:#B87A12;--green:#2F8A5B;--green-bg:#E3F3EA;--teal:#0E7C86;--r:4px;--side:300px}
+html[data-theme="dark"]{--bg:#121820;--subtle:#1A222C;--hover:#222C38;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;--line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;--blue:#7FAAE6;--blue-bg:#18263A;--amber:#E3AE45;--green:#5BC48A;--green-bg:#12301F;--teal:#4FC3CC}
+*{box-sizing:border-box}html,body{height:100%}html{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--body);font:400 15px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex}
+aside{width:var(--side);flex:none;height:100vh;overflow:auto;background:var(--subtle);border-right:1px solid var(--line);padding:16px 12px}
+.brand{padding:0 8px 4px}.brand a{font-size:18px;font-weight:700;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.stats{padding:0 8px 12px;color:var(--faint);font:400 12px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+#q{width:100%;font:inherit;font-size:14px;padding:7px 10px;margin:0 0 12px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);color:var(--ink)}
+#q::placeholder{color:var(--faint)}
+details{margin-bottom:4px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);border-radius:var(--r)}
+summary em{font:500 11px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);margin-right:4px}
+summary::-webkit-details-marker{display:none}summary small{font:400 12px "JetBrains Mono",monospace;color:var(--faint)}
+summary:hover{background:var(--hover)}
+.item{display:flex;align-items:center;gap:9px;padding:6px 8px 6px 12px;margin:1px 0;border-radius:var(--r);color:var(--body);text-decoration:none;border:1px solid transparent;font-size:14px}
+a.item:hover{background:var(--hover)}.item.active{background:var(--bg);border-color:var(--line2);color:var(--ink);font-weight:500}
+.item.plan{color:var(--faint)}
+.item:focus-visible,summary:focus-visible,.brand a:focus-visible,button:focus-visible,#q:focus-visible,.node a:focus-visible,.srcs a:focus-visible,.crumb a:focus-visible,.cont a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none}
+.dot.studying{background:var(--blue)}.dot.review{background:var(--amber)}.dot.done{background:var(--green)}
+.dot.plan{background:none;border:1px dashed var(--line2)}
+section.main{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.crumb{font-size:15px;font-weight:600;margin:0;color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb a{color:var(--muted);text-decoration:none;font-weight:500}.crumb a:hover{color:var(--ink);text-decoration:underline}
+.chip{font-size:12px;border:1px solid var(--line2);border-radius:var(--r);padding:1px 8px;color:var(--muted);flex:none;white-space:nowrap}
+.chip.done{color:var(--green);background:var(--green-bg);border-color:var(--green)}.chip.review{color:var(--amber);background:var(--sand-bg);border-color:var(--sand-line)}.chip.studying{color:var(--blue);border-color:var(--blue)}
+.chip.plan{border-style:dashed;color:var(--faint)}
+button{font:inherit;font-size:13px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:4px 10px;color:var(--body);cursor:pointer}
+button:hover:not(:disabled){background:var(--subtle)}button:disabled{opacity:.4;cursor:default}
+#menu{display:none}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+#home{flex:1;overflow:auto;padding:32px 40px 64px}
+.wrap{max-width:1040px;margin:0 auto}
+.eyebrow{font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin:0 0 6px}
+h1{font-size:clamp(26px,3.6vw,34px);font-weight:700;letter-spacing:-.03em;color:var(--ink);margin:0 0 8px}
+.top h1.crumb{font-size:15px;letter-spacing:0;margin:0}
+.sub{color:var(--muted);margin:0 0 20px;max-width:75ch;font-size:16px}
+.plink{color:var(--blue);font-weight:600;text-decoration:none;white-space:nowrap}.plink:hover{text-decoration:underline}
+.stat{display:flex;gap:32px;flex-wrap:wrap;margin:0 0 24px;color:var(--muted);font-size:14px}.stat b{display:block;font:500 24px "JetBrains Mono",monospace;color:var(--ink)}
+.cont{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;margin:0 0 32px;background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);color:var(--sand-ink)}
+.cont b{font-weight:600}.cont a{color:var(--sand-ink);font-weight:600}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 32px;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.lg{width:18px;height:12px;border-radius:2px;border:1px solid var(--line2);background:var(--bg);flex:none}
+.lg.stg{border:2px solid var(--ink);background:var(--subtle)}.lg.now{border:2px solid var(--blue);background:var(--blue)}
+.lg.lesson{border-color:var(--blue);background:var(--blue-bg)}
+ol.map{list-style:none;margin:0;padding:0;position:relative}
+ol.map:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line2)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);align-items:center;margin:0 0 48px;position:relative}
+.mrow:last-child{margin-bottom:0}
+.hub{position:relative;z-index:1;text-align:center;background:var(--subtle);border:2px solid var(--ink);border-radius:6px;padding:10px 12px 12px}
+.hub .n{display:block;font:500 12px "JetBrains Mono",monospace;color:var(--faint)}
+.hub h2{font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:2px 0 8px}
+.hub .prog{display:block;margin-top:6px;font-size:12px}
+.mrow.now .hub{background:var(--blue);border-color:var(--blue)}
+.mrow.now .hub h2,.mrow.now .hub .n,.mrow.now .hub .prog,.mrow.now .hub .prog b{color:#fff}
+html[data-theme="dark"] .mrow.now .hub h2,html[data-theme="dark"] .mrow.now .hub .n,html[data-theme="dark"] .mrow.now .hub .prog,html[data-theme="dark"] .mrow.now .hub .prog b{color:#121820}
+.mrow.next .hub{border-color:var(--amber);background:var(--sand-bg)}
+.mrow.prereq .hub{border-style:dashed;border-color:var(--muted);background:var(--bg)}
+.state{display:inline-block;font:600 11px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line2);border-radius:var(--r);padding:2px 8px;color:var(--faint);background:var(--bg)}
+.state.done{color:var(--green);border-color:var(--green);background:var(--green-bg)}.state.now{color:var(--blue);border-color:var(--bg);background:var(--bg)}.state.next{color:var(--amber);border-color:var(--sand-line);background:var(--bg)}
+.hub .state.later{display:none}
+.prog{font-size:13px;color:var(--muted)}.prog b{font:500 13px "JetBrains Mono",monospace;color:var(--ink)}
+ul.side{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative}
+ul.side.l{align-items:flex-end;padding-right:40px}
+ul.side.r{align-items:flex-start;padding-left:40px}
+.node{position:relative;max-width:300px;padding:7px 12px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.35}
+.node:before,.node:after,ul.side:after{content:"";position:absolute;pointer-events:none;border:0 solid var(--line2)}
+.side.l .node:before{top:50%;right:-22px;width:22px;border-top-width:2px}
+.side.r .node:before{top:50%;left:-22px;width:22px;border-top-width:2px}
+.side.l .node:after{right:-22px;top:-5px;bottom:-5px;border-right-width:2px}
+.side.r .node:after{left:-22px;top:-5px;bottom:-5px;border-left-width:2px}
+.side .node:first-child:after{top:50%}.side .node:last-child:after{bottom:calc(50% - 2px)}
+.side .node:only-child:after,ul.side:empty:after{display:none}
+.side.l:after{right:0;top:50%;width:20px;border-top-width:2px}
+.side.r:after{left:0;top:50%;width:20px;border-top-width:2px}
+.mrow.now .node:before,.mrow.now .node:after,.mrow.now ul.side:after{border-color:var(--blue)}
+.node.lesson{padding:0;border-color:var(--blue);background:var(--blue-bg);font-weight:600}
+.node.lesson.done{border-color:var(--green);background:var(--green-bg)}
+.node.lesson a{display:flex;align-items:center;gap:8px;padding:7px 12px;color:var(--ink);text-decoration:none;border-radius:var(--r)}
+.node.lesson a:hover span{text-decoration:underline}
+.srcs{margin:64px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.srcs ul{margin:0;padding-left:18px;columns:2;column-gap:32px;font-size:13px;color:var(--muted)}
+.srcs li{margin:0 0 6px;break-inside:avoid}
+.srcs a{color:var(--muted)}.srcs a:hover{color:var(--ink)}
+@media(max-width:1100px){
+  ol.map:before{left:19px;margin-left:0}
+  .mrow{grid-template-columns:minmax(0,1fr);row-gap:8px;margin-bottom:32px}
+  .hub{order:-1;justify-self:start;text-align:left;min-width:240px;max-width:100%;padding:8px 14px 10px}
+  ul.side.l,ul.side.r{align-items:flex-start;padding:0 0 0 44px}
+  .side.l .node:before,.side.r .node:before{left:-24px;right:auto;width:24px}
+  .side .node:after,ul.side:after{display:none}
+  .srcs ul{columns:1}
+}
+[hidden]{display:none!important}
+html[data-ui="pt"] [data-l="en"],html[data-ui="en"] [data-l="pt"]{display:none!important}
+.flags{display:flex;gap:4px;flex:none}
+.flag{padding:3px;line-height:0;border:1px solid transparent;background:none;opacity:.45}
+.flag svg{width:26px;height:18px;border-radius:2px;display:block}
+.flag:hover:not(:disabled){opacity:.85;background:var(--subtle)}
+.flag.on{opacity:1;border-color:var(--line2);background:var(--subtle)}
+@media(max-width:800px){
+  aside{position:fixed;z-index:5;left:0;top:0;transform:translateX(-100%);transition:transform .15s}
+  body.open aside{transform:none}
+  #menu{display:inline-block}
+  #home{padding:24px 16px 48px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style></head>
+<body>
+<aside aria-label="Roadmap">
+  <div class="brand"><a href="#">Applied AI Engineer</a></div>
+  <div class="stats"><span data-l="en">88 topics · 1 lessons · 0 done</span><span data-l="pt">88 tópicos · 1 lições · 0 feitas</span></div>
+  <input id="q" type="search" placeholder="Buscar  ( / )" aria-label="Search" autocomplete="off">
+<details class="area-d" data-stage="engineering-base"><summary><span><em>00</em> <span data-l="en">Engineering base</span><span data-l="pt">Base de engenharia</span></span></summary>
+<span class="item plan" data-q="python or typescript in a real codebase python ou typescript num codebase real"><i class="dot plan"></i><span><span data-l="en">Python or TypeScript in a real codebase</span><span data-l="pt">Python ou TypeScript num codebase real</span></span></span>
+<span class="item plan" data-q="http apis, streaming and webhooks apis http, streaming e webhooks"><i class="dot plan"></i><span><span data-l="en">HTTP APIs, streaming and webhooks</span><span data-l="pt">APIs HTTP, streaming e webhooks</span></span></span>
+<span class="item plan" data-q="sql and postgres sql e postgres"><i class="dot plan"></i><span><span data-l="en">SQL and Postgres</span><span data-l="pt">SQL e Postgres</span></span></span>
+<span class="item plan" data-q="docker and cloud deploy docker e deploy em cloud"><i class="dot plan"></i><span><span data-l="en">Docker and cloud deploy</span><span data-l="pt">Docker e deploy em cloud</span></span></span>
+<span class="item plan" data-q="ai coding tools: claude code, cursor ferramentas de código com ia: claude code, cursor"><i class="dot plan"></i><span><span data-l="en">AI coding tools: Claude Code, Cursor</span><span data-l="pt">Ferramentas de código com IA: Claude Code, Cursor</span></span></span>
+</details>
+<details class="area-d" data-stage="foundations"><summary><span><em>01</em> <span data-l="en">LLM foundations</span><span data-l="pt">Fundamentos de LLM</span></span></summary>
+<span class="item plan" data-q="tokens and tokenization tokens e tokenização"><i class="dot plan"></i><span><span data-l="en">Tokens and tokenization</span><span data-l="pt">Tokens e tokenização</span></span></span>
+<span class="item plan" data-q="embeddings embeddings"><i class="dot plan"></i><span>Embeddings</span></span>
+<span class="item plan" data-q="transformer and attention (overview) transformer e atenção (visão geral)"><i class="dot plan"></i><span><span data-l="en">Transformer and attention (overview)</span><span data-l="pt">Transformer e atenção (visão geral)</span></span></span>
+<span class="item plan" data-q="next-token sampling: temperature, top-p sampling do próximo token: temperature, top-p"><i class="dot plan"></i><span><span data-l="en">Next-token sampling: temperature, top-p</span><span data-l="pt">Sampling do próximo token: temperature, top-p</span></span></span>
+<span class="item plan" data-q="context window and cost per token janela de contexto e custo por token"><i class="dot plan"></i><span><span data-l="en">Context window and cost per token</span><span data-l="pt">Janela de contexto e custo por token</span></span></span>
+<span class="item plan" data-q="pre-training vs post-training (sft, rlhf) pré-treino vs pós-treino (sft, rlhf)"><i class="dot plan"></i><span><span data-l="en">Pre-training vs post-training (SFT, RLHF)</span><span data-l="pt">Pré-treino vs pós-treino (SFT, RLHF)</span></span></span>
+<span class="item plan" data-q="reasoning models modelos de raciocínio (reasoning)"><i class="dot plan"></i><span><span data-l="en">Reasoning models</span><span data-l="pt">Modelos de raciocínio (reasoning)</span></span></span>
+<span class="item plan" data-q="hallucination and non-determinism alucinação e não determinismo"><i class="dot plan"></i><span><span data-l="en">Hallucination and non-determinism</span><span data-l="pt">Alucinação e não determinismo</span></span></span>
+<span class="item plan" data-q="choosing a model: closed vs open-weight, benchmarks escolher modelo: fechado vs open-weight, benchmarks"><i class="dot plan"></i><span><span data-l="en">Choosing a model: closed vs open-weight, benchmarks</span><span data-l="pt">Escolher modelo: fechado vs open-weight, benchmarks</span></span></span>
+</details>
+<details class="area-d" data-stage="llm-apis" open><summary><span><em>02</em> <span data-l="en">Working with LLM APIs</span><span data-l="pt">Trabalhando com APIs de LLM</span></span><small>0/1</small></summary>
+<a class="item" href="#LLM%20APIs/openrouter" data-id="LLM APIs/openrouter" data-q="openrouter: one api, many models openrouter: uma api, vários modelos working with llm apis trabalhando com apis de llm"><i class="dot new"></i><span><span data-l="en">OpenRouter: one API, many models</span><span data-l="pt">OpenRouter: uma API, vários modelos</span></span></a>
+<span class="item plan" data-q="provider sdks: openai, anthropic sdks dos provedores: openai, anthropic"><i class="dot plan"></i><span><span data-l="en">Provider SDKs: OpenAI, Anthropic</span><span data-l="pt">SDKs dos provedores: OpenAI, Anthropic</span></span></span>
+<span class="item plan" data-q="streaming responses (sse) respostas em streaming (sse)"><i class="dot plan"></i><span><span data-l="en">Streaming responses (SSE)</span><span data-l="pt">Respostas em streaming (SSE)</span></span></span>
+<span class="item plan" data-q="structured output (json schema) saída estruturada (json schema)"><i class="dot plan"></i><span><span data-l="en">Structured output (JSON Schema)</span><span data-l="pt">Saída estruturada (JSON Schema)</span></span></span>
+<span class="item plan" data-q="tool calling (function calling) tool calling (function calling)"><i class="dot plan"></i><span>Tool calling (function calling)</span></span>
+<span class="item plan" data-q="prompt caching prompt caching"><i class="dot plan"></i><span>Prompt caching</span></span>
+<span class="item plan" data-q="retries, timeouts and rate limits retry, timeout e rate limit"><i class="dot plan"></i><span><span data-l="en">Retries, timeouts and rate limits</span><span data-l="pt">Retry, timeout e rate limit</span></span></span>
+<span class="item plan" data-q="token counting and cost per call contagem de tokens e custo por chamada"><i class="dot plan"></i><span><span data-l="en">Token counting and cost per call</span><span data-l="pt">Contagem de tokens e custo por chamada</span></span></span>
+<span class="item plan" data-q="multimodal input: image, audio, pdf entrada multimodal: imagem, áudio, pdf"><i class="dot plan"></i><span><span data-l="en">Multimodal input: image, audio, PDF</span><span data-l="pt">Entrada multimodal: imagem, áudio, PDF</span></span></span>
+</details>
+<details class="area-d" data-stage="prompt-context"><summary><span><em>03</em> <span data-l="en">Prompt and context engineering</span><span data-l="pt">Prompt e context engineering</span></span></summary>
+<span class="item plan" data-q="system prompt and instructions system prompt e instruções"><i class="dot plan"></i><span><span data-l="en">System prompt and instructions</span><span data-l="pt">System prompt e instruções</span></span></span>
+<span class="item plan" data-q="zero-shot and few-shot zero-shot e few-shot"><i class="dot plan"></i><span><span data-l="en">Zero-shot and few-shot</span><span data-l="pt">Zero-shot e few-shot</span></span></span>
+<span class="item plan" data-q="chain-of-thought chain-of-thought"><i class="dot plan"></i><span>Chain-of-thought</span></span>
+<span class="item plan" data-q="prompt chaining: split the task prompt chaining: dividir a tarefa"><i class="dot plan"></i><span><span data-l="en">Prompt chaining: split the task</span><span data-l="pt">Prompt chaining: dividir a tarefa</span></span></span>
+<span class="item plan" data-q="versioning and testing prompts versionar e testar prompts"><i class="dot plan"></i><span><span data-l="en">Versioning and testing prompts</span><span data-l="pt">Versionar e testar prompts</span></span></span>
+<span class="item plan" data-q="context engineering: what goes in the window context engineering: o que entra na janela"><i class="dot plan"></i><span><span data-l="en">Context engineering: what goes in the window</span><span data-l="pt">Context engineering: o que entra na janela</span></span></span>
+<span class="item plan" data-q="conversation memory and compaction memória de conversa e compaction"><i class="dot plan"></i><span><span data-l="en">Conversation memory and compaction</span><span data-l="pt">Memória de conversa e compaction</span></span></span>
+<span class="item plan" data-q="long context and where it fails contexto longo e onde ele falha"><i class="dot plan"></i><span><span data-l="en">Long context and where it fails</span><span data-l="pt">Contexto longo e onde ele falha</span></span></span>
+</details>
+<details class="area-d" data-stage="rag"><summary><span><em>04</em> <span data-l="en">RAG: retrieval-augmented generation</span><span data-l="pt">RAG: geração aumentada por busca</span></span></summary>
+<span class="item plan" data-q="rag architecture arquitetura de rag"><i class="dot plan"></i><span><span data-l="en">RAG architecture</span><span data-l="pt">Arquitetura de RAG</span></span></span>
+<span class="item plan" data-q="ingestion and chunking ingestão e chunking"><i class="dot plan"></i><span><span data-l="en">Ingestion and chunking</span><span data-l="pt">Ingestão e chunking</span></span></span>
+<span class="item plan" data-q="embedding models modelos de embedding"><i class="dot plan"></i><span><span data-l="en">Embedding models</span><span data-l="pt">Modelos de embedding</span></span></span>
+<span class="item plan" data-q="vector databases and ann search (pgvector) banco vetorial e busca ann (pgvector)"><i class="dot plan"></i><span><span data-l="en">Vector databases and ANN search (pgvector)</span><span data-l="pt">Banco vetorial e busca ANN (pgvector)</span></span></span>
+<span class="item plan" data-q="hybrid search: bm25 + vector, rrf busca híbrida: bm25 + vetor, rrf"><i class="dot plan"></i><span><span data-l="en">Hybrid search: BM25 + vector, RRF</span><span data-l="pt">Busca híbrida: BM25 + vetor, RRF</span></span></span>
+<span class="item plan" data-q="reranking reranking"><i class="dot plan"></i><span>Reranking</span></span>
+<span class="item plan" data-q="query rewriting and hyde reescrita de query e hyde"><i class="dot plan"></i><span><span data-l="en">Query rewriting and HyDE</span><span data-l="pt">Reescrita de query e HyDE</span></span></span>
+<span class="item plan" data-q="metadata filters and access control filtros de metadados e controle de acesso"><i class="dot plan"></i><span><span data-l="en">Metadata filters and access control</span><span data-l="pt">Filtros de metadados e controle de acesso</span></span></span>
+<span class="item plan" data-q="graphrag graphrag"><i class="dot plan"></i><span>GraphRAG</span></span>
+<span class="item plan" data-q="rag evaluation: recall@k, faithfulness avaliar rag: recall@k, faithfulness"><i class="dot plan"></i><span><span data-l="en">RAG evaluation: recall@k, faithfulness</span><span data-l="pt">Avaliar RAG: recall@k, faithfulness</span></span></span>
+</details>
+<details class="area-d" data-stage="agents"><summary><span><em>05</em> <span data-l="en">Agents and tool use</span><span data-l="pt">Agentes e uso de ferramentas</span></span></summary>
+<span class="item plan" data-q="workflow vs agent workflow vs agente"><i class="dot plan"></i><span><span data-l="en">Workflow vs agent</span><span data-l="pt">Workflow vs agente</span></span></span>
+<span class="item plan" data-q="workflow patterns: routing, parallel, orchestrator-workers padrões de workflow: routing, paralelo, orchestrator-workers"><i class="dot plan"></i><span><span data-l="en">Workflow patterns: routing, parallel, orchestrator-workers</span><span data-l="pt">Padrões de workflow: routing, paralelo, orchestrator-workers</span></span></span>
+<span class="item plan" data-q="the agent loop and react o loop do agente e react"><i class="dot plan"></i><span><span data-l="en">The agent loop and ReAct</span><span data-l="pt">O loop do agente e ReAct</span></span></span>
+<span class="item plan" data-q="tool design for agents design de ferramentas para agentes"><i class="dot plan"></i><span><span data-l="en">Tool design for agents</span><span data-l="pt">Design de ferramentas para agentes</span></span></span>
+<span class="item plan" data-q="mcp: host, client and server mcp: host, client e server"><i class="dot plan"></i><span><span data-l="en">MCP: host, client and server</span><span data-l="pt">MCP: host, client e server</span></span></span>
+<span class="item plan" data-q="state, memory and checkpoints estado, memória e checkpoints"><i class="dot plan"></i><span><span data-l="en">State, memory and checkpoints</span><span data-l="pt">Estado, memória e checkpoints</span></span></span>
+<span class="item plan" data-q="frameworks: langgraph, openai agents sdk, claude agent sdk frameworks: langgraph, openai agents sdk, claude agent sdk"><i class="dot plan"></i><span>Frameworks: LangGraph, OpenAI Agents SDK, Claude Agent SDK</span></span>
+<span class="item plan" data-q="multi-agent and sub-agents multi-agente e sub-agentes"><i class="dot plan"></i><span><span data-l="en">Multi-agent and sub-agents</span><span data-l="pt">Multi-agente e sub-agentes</span></span></span>
+<span class="item plan" data-q="human-in-the-loop and stop conditions human-in-the-loop e condição de parada"><i class="dot plan"></i><span><span data-l="en">Human-in-the-loop and stop conditions</span><span data-l="pt">Human-in-the-loop e condição de parada</span></span></span>
+<span class="item plan" data-q="agentic rag rag agêntico"><i class="dot plan"></i><span><span data-l="en">Agentic RAG</span><span data-l="pt">RAG agêntico</span></span></span>
+</details>
+<details class="area-d" data-stage="evals"><summary><span><em>06</em> <span data-l="en">Evals</span><span data-l="pt">Evals (avaliação)</span></span></summary>
+<span class="item plan" data-q="error analysis on traces análise de erros nos traces"><i class="dot plan"></i><span><span data-l="en">Error analysis on traces</span><span data-l="pt">Análise de erros nos traces</span></span></span>
+<span class="item plan" data-q="golden datasets golden dataset"><i class="dot plan"></i><span><span data-l="en">Golden datasets</span><span data-l="pt">Golden dataset</span></span></span>
+<span class="item plan" data-q="code-based evals (assertions) evals por código (asserts)"><i class="dot plan"></i><span><span data-l="en">Code-based evals (assertions)</span><span data-l="pt">Evals por código (asserts)</span></span></span>
+<span class="item plan" data-q="llm-as-judge and aligning it with humans llm-as-judge e calibrar com humanos"><i class="dot plan"></i><span><span data-l="en">LLM-as-judge and aligning it with humans</span><span data-l="pt">LLM-as-judge e calibrar com humanos</span></span></span>
+<span class="item plan" data-q="eval tools: ragas, deepeval, promptfoo ferramentas: ragas, deepeval, promptfoo"><i class="dot plan"></i><span><span data-l="en">Eval tools: Ragas, DeepEval, Promptfoo</span><span data-l="pt">Ferramentas: Ragas, DeepEval, Promptfoo</span></span></span>
+<span class="item plan" data-q="evaluating agents: trajectory vs outcome, pass@k avaliar agentes: trajetória vs resultado, pass@k"><i class="dot plan"></i><span><span data-l="en">Evaluating agents: trajectory vs outcome, pass@k</span><span data-l="pt">Avaliar agentes: trajetória vs resultado, pass@k</span></span></span>
+<span class="item plan" data-q="regression evals in ci evals de regressão no ci"><i class="dot plan"></i><span><span data-l="en">Regression evals in CI</span><span data-l="pt">Evals de regressão no CI</span></span></span>
+<span class="item plan" data-q="online evals and a/b tests evals online e teste a/b"><i class="dot plan"></i><span><span data-l="en">Online evals and A/B tests</span><span data-l="pt">Evals online e teste A/B</span></span></span>
+</details>
+<details class="area-d" data-stage="production"><summary><span><em>07</em> <span data-l="en">Production and LLMOps</span><span data-l="pt">Produção e LLMOps</span></span></summary>
+<span class="item plan" data-q="tracing and observability (opentelemetry genai, langfuse) tracing e observabilidade (opentelemetry genai, langfuse)"><i class="dot plan"></i><span><span data-l="en">Tracing and observability (OpenTelemetry GenAI, Langfuse)</span><span data-l="pt">Tracing e observabilidade (OpenTelemetry GenAI, Langfuse)</span></span></span>
+<span class="item plan" data-q="latency: ttft and tokens per second latência: ttft e tokens por segundo"><i class="dot plan"></i><span><span data-l="en">Latency: TTFT and tokens per second</span><span data-l="pt">Latência: TTFT e tokens por segundo</span></span></span>
+<span class="item plan" data-q="cost control and budgets controle de custo e orçamento"><i class="dot plan"></i><span><span data-l="en">Cost control and budgets</span><span data-l="pt">Controle de custo e orçamento</span></span></span>
+<span class="item plan" data-q="semantic cache cache semântico"><i class="dot plan"></i><span><span data-l="en">Semantic cache</span><span data-l="pt">Cache semântico</span></span></span>
+<span class="item plan" data-q="model routing and ai gateway roteamento de modelo e ai gateway"><i class="dot plan"></i><span><span data-l="en">Model routing and AI gateway</span><span data-l="pt">Roteamento de modelo e AI gateway</span></span></span>
+<span class="item plan" data-q="fallbacks, circuit breakers and rollback fallback, circuit breaker e rollback"><i class="dot plan"></i><span><span data-l="en">Fallbacks, circuit breakers and rollback</span><span data-l="pt">Fallback, circuit breaker e rollback</span></span></span>
+<span class="item plan" data-q="user feedback loops feedback do usuário"><i class="dot plan"></i><span><span data-l="en">User feedback loops</span><span data-l="pt">Feedback do usuário</span></span></span>
+<span class="item plan" data-q="drift and silent regressions drift e regressões silenciosas"><i class="dot plan"></i><span><span data-l="en">Drift and silent regressions</span><span data-l="pt">Drift e regressões silenciosas</span></span></span>
+<span class="item plan" data-q="deploy and slos deploy e slos"><i class="dot plan"></i><span><span data-l="en">Deploy and SLOs</span><span data-l="pt">Deploy e SLOs</span></span></span>
+</details>
+<details class="area-d" data-stage="security"><summary><span><em>08</em> <span data-l="en">Security and guardrails</span><span data-l="pt">Segurança e guardrails</span></span></summary>
+<span class="item plan" data-q="prompt injection: direct and indirect prompt injection: direta e indireta"><i class="dot plan"></i><span><span data-l="en">Prompt injection: direct and indirect</span><span data-l="pt">Prompt injection: direta e indireta</span></span></span>
+<span class="item plan" data-q="jailbreaks and prompt leaking jailbreak e vazamento de prompt"><i class="dot plan"></i><span><span data-l="en">Jailbreaks and prompt leaking</span><span data-l="pt">Jailbreak e vazamento de prompt</span></span></span>
+<span class="item plan" data-q="owasp top 10 for llm apps owasp top 10 para apps de llm"><i class="dot plan"></i><span><span data-l="en">OWASP Top 10 for LLM apps</span><span data-l="pt">OWASP Top 10 para apps de LLM</span></span></span>
+<span class="item plan" data-q="input and output guardrails guardrails de entrada e saída"><i class="dot plan"></i><span><span data-l="en">Input and output guardrails</span><span data-l="pt">Guardrails de entrada e saída</span></span></span>
+<span class="item plan" data-q="tool permissions and the lethal trifecta permissão de ferramentas e a lethal trifecta"><i class="dot plan"></i><span><span data-l="en">Tool permissions and the lethal trifecta</span><span data-l="pt">Permissão de ferramentas e a lethal trifecta</span></span></span>
+<span class="item plan" data-q="pii and data privacy pii e privacidade de dados"><i class="dot plan"></i><span><span data-l="en">PII and data privacy</span><span data-l="pt">PII e privacidade de dados</span></span></span>
+<span class="item plan" data-q="red teaming red teaming"><i class="dot plan"></i><span>Red teaming</span></span>
+</details>
+<details class="area-d" data-stage="adaptation"><summary><span><em>09</em> <span data-l="en">Model adaptation and inference</span><span data-l="pt">Adaptação de modelo e inferência</span></span></summary>
+<span class="item plan" data-q="prompt vs rag vs fine-tuning prompt vs rag vs fine-tuning"><i class="dot plan"></i><span>Prompt vs RAG vs fine-tuning</span></span>
+<span class="item plan" data-q="fine-tuning: sft and lora fine-tuning: sft e lora"><i class="dot plan"></i><span><span data-l="en">Fine-tuning: SFT and LoRA</span><span data-l="pt">Fine-tuning: SFT e LoRA</span></span></span>
+<span class="item plan" data-q="preference tuning: rlhf, dpo ajuste por preferência: rlhf, dpo"><i class="dot plan"></i><span><span data-l="en">Preference tuning: RLHF, DPO</span><span data-l="pt">Ajuste por preferência: RLHF, DPO</span></span></span>
+<span class="item plan" data-q="synthetic data and distillation dados sintéticos e distillation"><i class="dot plan"></i><span><span data-l="en">Synthetic data and distillation</span><span data-l="pt">Dados sintéticos e distillation</span></span></span>
+<span class="item plan" data-q="open-weight models and running locally (ollama) modelos open-weight e rodar local (ollama)"><i class="dot plan"></i><span><span data-l="en">Open-weight models and running locally (Ollama)</span><span data-l="pt">Modelos open-weight e rodar local (Ollama)</span></span></span>
+<span class="item plan" data-q="quantization quantização"><i class="dot plan"></i><span><span data-l="en">Quantization</span><span data-l="pt">Quantização</span></span></span>
+<span class="item plan" data-q="inference: kv cache, batching, vllm inferência: kv cache, batching, vllm"><i class="dot plan"></i><span><span data-l="en">Inference: KV cache, batching, vLLM</span><span data-l="pt">Inferência: KV cache, batching, vLLM</span></span></span>
+</details>
+<details class="area-d" data-stage="interview"><summary><span><em>10</em> <span data-l="en">AI system design interviews</span><span data-l="pt">Entrevista de AI system design</span></span></summary>
+<span class="item plan" data-q="a system design script for ai roteiro de system design de ia"><i class="dot plan"></i><span><span data-l="en">A system design script for AI</span><span data-l="pt">Roteiro de system design de IA</span></span></span>
+<span class="item plan" data-q="design a production rag desenhar um rag em produção"><i class="dot plan"></i><span><span data-l="en">Design a production RAG</span><span data-l="pt">Desenhar um RAG em produção</span></span></span>
+<span class="item plan" data-q="design an agent with evals desenhar um agente com evals"><i class="dot plan"></i><span><span data-l="en">Design an agent with evals</span><span data-l="pt">Desenhar um agente com evals</span></span></span>
+<span class="item plan" data-q="estimate cost, latency and capacity estimar custo, latência e capacidade"><i class="dot plan"></i><span><span data-l="en">Estimate cost, latency and capacity</span><span data-l="pt">Estimar custo, latência e capacidade</span></span></span>
+<span class="item plan" data-q="ai-assisted coding round and take-home rodada de coding com ia e take-home"><i class="dot plan"></i><span><span data-l="en">AI-assisted coding round and take-home</span><span data-l="pt">Rodada de coding com IA e take-home</span></span></span>
+<span class="item plan" data-q="telling the rastrix project story contar a história do projeto rastrix"><i class="dot plan"></i><span><span data-l="en">Telling the Rastrix project story</span><span data-l="pt">Contar a história do projeto Rastrix</span></span></span>
+</details>
+</aside>
+<section class="main">
+  <div class="top"><button id="menu" aria-label="Open menu">Menu</button><h1 class="crumb" id="crumb">Roadmap</h1><span class="chip" id="chip" hidden></span><button id="prev"><span data-l="en">Prev</span><span data-l="pt">Anterior</span></button><button id="next"><span data-l="en">Next</span><span data-l="pt">Próxima</span></button><button id="theme" aria-label="Toggle dark mode">Dark</button><span class="flags" role="group" aria-label="Language"><button class="flag" data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button class="flag" data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></span></div>
+  <div id="home"><div class="wrap">
+<p class="eyebrow">Roadmap</p>
+<h1>Applied AI Engineer</h1>
+<p class="sub"><span data-l="en">What to study to become an Applied AI Engineer, from the base to the interview. Highlighted topics already have a lesson.</span><span data-l="pt">O que estudar para ser Applied AI Engineer, da base até a entrevista. Tópico destacado já tem lição.</span> <a class="plink" href="https://github.com/jaugustodev/rastrix" target="_blank" rel="noopener">Rastrix ↗</a></p>
+<div class="stat"><span><b>11</b><span data-l="en">stages</span><span data-l="pt">etapas</span></span><span><b>88</b><span data-l="en">topics</span><span data-l="pt">tópicos</span></span><span><b>1</b><span data-l="en">lessons</span><span data-l="pt">lições</span></span><span><b>0</b><span data-l="en">done</span><span data-l="pt">feitas</span></span></div>
+<div class="cont"><b><span data-l="en">Next up</span><span data-l="pt">Próxima</span>:</b><a href="#LLM%20APIs/openrouter"><span data-l="en">OpenRouter: one API, many models</span><span data-l="pt">OpenRouter: uma API, vários modelos</span></a><span>· <span data-l="en">now studying</span><span data-l="pt">etapa atual</span>: <span data-l="en">Working with LLM APIs</span><span data-l="pt">Trabalhando com APIs de LLM</span></span></div>
+<div class="legend"><span><i class="lg stg"></i><span data-l="en">Stage</span><span data-l="pt">Etapa</span></span><span><i class="lg now"></i><span data-l="en">Current stage</span><span data-l="pt">Etapa atual</span></span><span><i class="lg"></i><span data-l="en">Topic to study</span><span data-l="pt">Tópico para estudar</span></span><span><i class="lg lesson"></i><span data-l="en">Has a lesson</span><span data-l="pt">Tem lição</span></span></div>
+<ol class="map">
+<li class="mrow prereq" id="stage-engineering-base">
+<ul class="side l"><li class="node"><span data-l="en">Python or TypeScript in a real codebase</span><span data-l="pt">Python ou TypeScript num codebase real</span></li><li class="node"><span data-l="en">HTTP APIs, streaming and webhooks</span><span data-l="pt">APIs HTTP, streaming e webhooks</span></li><li class="node"><span data-l="en">SQL and Postgres</span><span data-l="pt">SQL e Postgres</span></li></ul>
+<div class="hub"><span class="n">00</span><h2><span data-l="en">Engineering base</span><span data-l="pt">Base de engenharia</span></h2><span class="state prereq"><span data-l="en">Prerequisite</span><span data-l="pt">Pré-requisito</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Docker and cloud deploy</span><span data-l="pt">Docker e deploy em cloud</span></li><li class="node"><span data-l="en">AI coding tools: Claude Code, Cursor</span><span data-l="pt">Ferramentas de código com IA: Claude Code, Cursor</span></li></ul>
+</li>
+<li class="mrow base" id="stage-foundations">
+<ul class="side l"><li class="node"><span data-l="en">Tokens and tokenization</span><span data-l="pt">Tokens e tokenização</span></li><li class="node">Embeddings</li><li class="node"><span data-l="en">Transformer and attention (overview)</span><span data-l="pt">Transformer e atenção (visão geral)</span></li><li class="node"><span data-l="en">Next-token sampling: temperature, top-p</span><span data-l="pt">Sampling do próximo token: temperature, top-p</span></li><li class="node"><span data-l="en">Context window and cost per token</span><span data-l="pt">Janela de contexto e custo por token</span></li></ul>
+<div class="hub"><span class="n">01</span><h2><span data-l="en">LLM foundations</span><span data-l="pt">Fundamentos de LLM</span></h2><span class="state base"><span data-l="en">Foundation</span><span data-l="pt">Base</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Pre-training vs post-training (SFT, RLHF)</span><span data-l="pt">Pré-treino vs pós-treino (SFT, RLHF)</span></li><li class="node"><span data-l="en">Reasoning models</span><span data-l="pt">Modelos de raciocínio (reasoning)</span></li><li class="node"><span data-l="en">Hallucination and non-determinism</span><span data-l="pt">Alucinação e não determinismo</span></li><li class="node"><span data-l="en">Choosing a model: closed vs open-weight, benchmarks</span><span data-l="pt">Escolher modelo: fechado vs open-weight, benchmarks</span></li></ul>
+</li>
+<li class="mrow now" id="stage-llm-apis">
+<ul class="side l"><li class="node lesson new"><a href="#LLM%20APIs/openrouter"><i class="dot new"></i><span><span data-l="en">OpenRouter: one API, many models</span><span data-l="pt">OpenRouter: uma API, vários modelos</span></span></a></li><li class="node"><span data-l="en">Provider SDKs: OpenAI, Anthropic</span><span data-l="pt">SDKs dos provedores: OpenAI, Anthropic</span></li><li class="node"><span data-l="en">Streaming responses (SSE)</span><span data-l="pt">Respostas em streaming (SSE)</span></li><li class="node"><span data-l="en">Structured output (JSON Schema)</span><span data-l="pt">Saída estruturada (JSON Schema)</span></li><li class="node">Tool calling (function calling)</li></ul>
+<div class="hub"><span class="n">02</span><h2><span data-l="en">Working with LLM APIs</span><span data-l="pt">Trabalhando com APIs de LLM</span></h2><span class="state now"><span data-l="en">Now</span><span data-l="pt">Agora</span></span><span class="prog"><span data-l="en"><b>0</b>/1 lessons done</span><span data-l="pt"><b>0</b>/1 lições feitas</span></span></div>
+<ul class="side r"><li class="node">Prompt caching</li><li class="node"><span data-l="en">Retries, timeouts and rate limits</span><span data-l="pt">Retry, timeout e rate limit</span></li><li class="node"><span data-l="en">Token counting and cost per call</span><span data-l="pt">Contagem de tokens e custo por chamada</span></li><li class="node"><span data-l="en">Multimodal input: image, audio, PDF</span><span data-l="pt">Entrada multimodal: imagem, áudio, PDF</span></li></ul>
+</li>
+<li class="mrow next" id="stage-prompt-context">
+<ul class="side l"><li class="node"><span data-l="en">System prompt and instructions</span><span data-l="pt">System prompt e instruções</span></li><li class="node"><span data-l="en">Zero-shot and few-shot</span><span data-l="pt">Zero-shot e few-shot</span></li><li class="node">Chain-of-thought</li><li class="node"><span data-l="en">Prompt chaining: split the task</span><span data-l="pt">Prompt chaining: dividir a tarefa</span></li></ul>
+<div class="hub"><span class="n">03</span><h2><span data-l="en">Prompt and context engineering</span><span data-l="pt">Prompt e context engineering</span></h2><span class="state next"><span data-l="en">Next</span><span data-l="pt">Próximo</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Versioning and testing prompts</span><span data-l="pt">Versionar e testar prompts</span></li><li class="node"><span data-l="en">Context engineering: what goes in the window</span><span data-l="pt">Context engineering: o que entra na janela</span></li><li class="node"><span data-l="en">Conversation memory and compaction</span><span data-l="pt">Memória de conversa e compaction</span></li><li class="node"><span data-l="en">Long context and where it fails</span><span data-l="pt">Contexto longo e onde ele falha</span></li></ul>
+</li>
+<li class="mrow later" id="stage-rag">
+<ul class="side l"><li class="node"><span data-l="en">RAG architecture</span><span data-l="pt">Arquitetura de RAG</span></li><li class="node"><span data-l="en">Ingestion and chunking</span><span data-l="pt">Ingestão e chunking</span></li><li class="node"><span data-l="en">Embedding models</span><span data-l="pt">Modelos de embedding</span></li><li class="node"><span data-l="en">Vector databases and ANN search (pgvector)</span><span data-l="pt">Banco vetorial e busca ANN (pgvector)</span></li><li class="node"><span data-l="en">Hybrid search: BM25 + vector, RRF</span><span data-l="pt">Busca híbrida: BM25 + vetor, RRF</span></li></ul>
+<div class="hub"><span class="n">04</span><h2><span data-l="en">RAG: retrieval-augmented generation</span><span data-l="pt">RAG: geração aumentada por busca</span></h2><span class="state later"><span data-l="en">Later</span><span data-l="pt">Depois</span></span></div>
+<ul class="side r"><li class="node">Reranking</li><li class="node"><span data-l="en">Query rewriting and HyDE</span><span data-l="pt">Reescrita de query e HyDE</span></li><li class="node"><span data-l="en">Metadata filters and access control</span><span data-l="pt">Filtros de metadados e controle de acesso</span></li><li class="node">GraphRAG</li><li class="node"><span data-l="en">RAG evaluation: recall@k, faithfulness</span><span data-l="pt">Avaliar RAG: recall@k, faithfulness</span></li></ul>
+</li>
+<li class="mrow later" id="stage-agents">
+<ul class="side l"><li class="node"><span data-l="en">Workflow vs agent</span><span data-l="pt">Workflow vs agente</span></li><li class="node"><span data-l="en">Workflow patterns: routing, parallel, orchestrator-workers</span><span data-l="pt">Padrões de workflow: routing, paralelo, orchestrator-workers</span></li><li class="node"><span data-l="en">The agent loop and ReAct</span><span data-l="pt">O loop do agente e ReAct</span></li><li class="node"><span data-l="en">Tool design for agents</span><span data-l="pt">Design de ferramentas para agentes</span></li><li class="node"><span data-l="en">MCP: host, client and server</span><span data-l="pt">MCP: host, client e server</span></li></ul>
+<div class="hub"><span class="n">05</span><h2><span data-l="en">Agents and tool use</span><span data-l="pt">Agentes e uso de ferramentas</span></h2><span class="state later"><span data-l="en">Later</span><span data-l="pt">Depois</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">State, memory and checkpoints</span><span data-l="pt">Estado, memória e checkpoints</span></li><li class="node">Frameworks: LangGraph, OpenAI Agents SDK, Claude Agent SDK</li><li class="node"><span data-l="en">Multi-agent and sub-agents</span><span data-l="pt">Multi-agente e sub-agentes</span></li><li class="node"><span data-l="en">Human-in-the-loop and stop conditions</span><span data-l="pt">Human-in-the-loop e condição de parada</span></li><li class="node"><span data-l="en">Agentic RAG</span><span data-l="pt">RAG agêntico</span></li></ul>
+</li>
+<li class="mrow later" id="stage-evals">
+<ul class="side l"><li class="node"><span data-l="en">Error analysis on traces</span><span data-l="pt">Análise de erros nos traces</span></li><li class="node"><span data-l="en">Golden datasets</span><span data-l="pt">Golden dataset</span></li><li class="node"><span data-l="en">Code-based evals (assertions)</span><span data-l="pt">Evals por código (asserts)</span></li><li class="node"><span data-l="en">LLM-as-judge and aligning it with humans</span><span data-l="pt">LLM-as-judge e calibrar com humanos</span></li></ul>
+<div class="hub"><span class="n">06</span><h2><span data-l="en">Evals</span><span data-l="pt">Evals (avaliação)</span></h2><span class="state later"><span data-l="en">Later</span><span data-l="pt">Depois</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Eval tools: Ragas, DeepEval, Promptfoo</span><span data-l="pt">Ferramentas: Ragas, DeepEval, Promptfoo</span></li><li class="node"><span data-l="en">Evaluating agents: trajectory vs outcome, pass@k</span><span data-l="pt">Avaliar agentes: trajetória vs resultado, pass@k</span></li><li class="node"><span data-l="en">Regression evals in CI</span><span data-l="pt">Evals de regressão no CI</span></li><li class="node"><span data-l="en">Online evals and A/B tests</span><span data-l="pt">Evals online e teste A/B</span></li></ul>
+</li>
+<li class="mrow later" id="stage-production">
+<ul class="side l"><li class="node"><span data-l="en">Tracing and observability (OpenTelemetry GenAI, Langfuse)</span><span data-l="pt">Tracing e observabilidade (OpenTelemetry GenAI, Langfuse)</span></li><li class="node"><span data-l="en">Latency: TTFT and tokens per second</span><span data-l="pt">Latência: TTFT e tokens por segundo</span></li><li class="node"><span data-l="en">Cost control and budgets</span><span data-l="pt">Controle de custo e orçamento</span></li><li class="node"><span data-l="en">Semantic cache</span><span data-l="pt">Cache semântico</span></li><li class="node"><span data-l="en">Model routing and AI gateway</span><span data-l="pt">Roteamento de modelo e AI gateway</span></li></ul>
+<div class="hub"><span class="n">07</span><h2><span data-l="en">Production and LLMOps</span><span data-l="pt">Produção e LLMOps</span></h2><span class="state later"><span data-l="en">Later</span><span data-l="pt">Depois</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Fallbacks, circuit breakers and rollback</span><span data-l="pt">Fallback, circuit breaker e rollback</span></li><li class="node"><span data-l="en">User feedback loops</span><span data-l="pt">Feedback do usuário</span></li><li class="node"><span data-l="en">Drift and silent regressions</span><span data-l="pt">Drift e regressões silenciosas</span></li><li class="node"><span data-l="en">Deploy and SLOs</span><span data-l="pt">Deploy e SLOs</span></li></ul>
+</li>
+<li class="mrow later" id="stage-security">
+<ul class="side l"><li class="node"><span data-l="en">Prompt injection: direct and indirect</span><span data-l="pt">Prompt injection: direta e indireta</span></li><li class="node"><span data-l="en">Jailbreaks and prompt leaking</span><span data-l="pt">Jailbreak e vazamento de prompt</span></li><li class="node"><span data-l="en">OWASP Top 10 for LLM apps</span><span data-l="pt">OWASP Top 10 para apps de LLM</span></li><li class="node"><span data-l="en">Input and output guardrails</span><span data-l="pt">Guardrails de entrada e saída</span></li></ul>
+<div class="hub"><span class="n">08</span><h2><span data-l="en">Security and guardrails</span><span data-l="pt">Segurança e guardrails</span></h2><span class="state later"><span data-l="en">Later</span><span data-l="pt">Depois</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Tool permissions and the lethal trifecta</span><span data-l="pt">Permissão de ferramentas e a lethal trifecta</span></li><li class="node"><span data-l="en">PII and data privacy</span><span data-l="pt">PII e privacidade de dados</span></li><li class="node">Red teaming</li></ul>
+</li>
+<li class="mrow later" id="stage-adaptation">
+<ul class="side l"><li class="node">Prompt vs RAG vs fine-tuning</li><li class="node"><span data-l="en">Fine-tuning: SFT and LoRA</span><span data-l="pt">Fine-tuning: SFT e LoRA</span></li><li class="node"><span data-l="en">Preference tuning: RLHF, DPO</span><span data-l="pt">Ajuste por preferência: RLHF, DPO</span></li><li class="node"><span data-l="en">Synthetic data and distillation</span><span data-l="pt">Dados sintéticos e distillation</span></li></ul>
+<div class="hub"><span class="n">09</span><h2><span data-l="en">Model adaptation and inference</span><span data-l="pt">Adaptação de modelo e inferência</span></h2><span class="state later"><span data-l="en">Later</span><span data-l="pt">Depois</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Open-weight models and running locally (Ollama)</span><span data-l="pt">Modelos open-weight e rodar local (Ollama)</span></li><li class="node"><span data-l="en">Quantization</span><span data-l="pt">Quantização</span></li><li class="node"><span data-l="en">Inference: KV cache, batching, vLLM</span><span data-l="pt">Inferência: KV cache, batching, vLLM</span></li></ul>
+</li>
+<li class="mrow later" id="stage-interview">
+<ul class="side l"><li class="node"><span data-l="en">A system design script for AI</span><span data-l="pt">Roteiro de system design de IA</span></li><li class="node"><span data-l="en">Design a production RAG</span><span data-l="pt">Desenhar um RAG em produção</span></li><li class="node"><span data-l="en">Design an agent with evals</span><span data-l="pt">Desenhar um agente com evals</span></li></ul>
+<div class="hub"><span class="n">10</span><h2><span data-l="en">AI system design interviews</span><span data-l="pt">Entrevista de AI system design</span></h2><span class="state later"><span data-l="en">Later</span><span data-l="pt">Depois</span></span></div>
+<ul class="side r"><li class="node"><span data-l="en">Estimate cost, latency and capacity</span><span data-l="pt">Estimar custo, latência e capacidade</span></li><li class="node"><span data-l="en">AI-assisted coding round and take-home</span><span data-l="pt">Rodada de coding com IA e take-home</span></li><li class="node"><span data-l="en">Telling the Rastrix project story</span><span data-l="pt">Contar a história do projeto Rastrix</span></li></ul>
+</li>
+</ol>
+<footer class="srcs"><p class="eyebrow"><span data-l="en">Sources</span><span data-l="pt">Fontes</span></p><ul><li><a href="https://github.com/chiphuyen/aie-book/blob/main/ToC.md" target="_blank" rel="noopener">Chip Huyen, AI Engineering (O'Reilly), table of contents</a></li><li><a href="https://roadmap.sh/ai-engineer" target="_blank" rel="noopener">roadmap.sh, AI Engineer</a></li><li><a href="https://github.com/mlabonne/llm-course" target="_blank" rel="noopener">Maxime Labonne, LLM Course: The LLM Engineer</a></li><li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic, Building effective agents</a></li><li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Anthropic, Effective context engineering for AI agents</a></li><li><a href="https://job-boards.greenhouse.io/anthropic/jobs/5483945008" target="_blank" rel="noopener">Anthropic job post: Applied AI Engineer, Commercial</a></li><li><a href="https://www.landed.jobs/resources/roadmaps/applied-ai-engineer" target="_blank" rel="noopener">Landed, Applied AI Engineer roadmap</a></li><li><a href="https://github.com/landedjobs/awesome-ai-engineer-interview" target="_blank" rel="noopener">Landed, awesome-ai-engineer-interview</a></li><li><a href="https://www.latent.space/p/2025-papers" target="_blank" rel="noopener">Latent Space, The 2025 AI Engineering Reading List</a></li></ul></footer>
+</div></div>
+  <iframe id="frame" title="Lesson" hidden></iframe>
+</section>
+<script>
+(function(){
+  var all={"lessons":[{"id":"LLM APIs/openrouter","title":"OpenRouter: one API, many models","titlePt":"OpenRouter: uma API, vários modelos","stage":"Working with LLM APIs","stagePt":"Trabalhando com APIs de LLM","stageId":"llm-apis","status":"new","src":"LLM%20APIs/openrouter/lesson.html"}]}.lessons;
+  var $=function(i){return document.getElementById(i)};
+  var frame=$('frame'),home=$('home'),crumb=$('crumb'),chip=$('chip'),prev=$('prev'),next=$('next'),q=$('q'),themeBtn=$('theme');
+  var LABELS={en:{new:'New',studying:'Studying',review:'Review',done:'Done'},pt:{new:'Nova',studying:'Estudando',review:'Revisar',done:'Feita'}};
+  var root=document.documentElement;
+  function lang(){return root.getAttribute('data-ui')==='en'?'en':'pt'}
+  var W={en:{road:'Roadmap',search:'Search  ( / )',dark:'Dark',light:'Light',menu:'Menu'},pt:{road:'Roadmap',search:'Buscar  ( / )',dark:'Escuro',light:'Claro',menu:'Menu'}};
+  function w(k){return W[lang()][k]}
+  function theme(){return root.getAttribute('data-theme')==='dark'?'dark':'light'}
+  function paintTheme(){themeBtn.textContent=theme()==='dark'?w('light'):w('dark')}
+  function sendTheme(){try{frame.contentWindow.postMessage({studyTheme:theme(),studyLang:lang()},'*')}catch(e){}}
+  function paintLang(){
+    root.lang=lang()==='pt'?'pt-BR':'en';q.placeholder=w('search');$('menu').textContent=w('menu');
+    document.querySelectorAll('.flag').forEach(function(b){var on=b.getAttribute('data-lang')===lang();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  }
+  document.querySelectorAll('.flag').forEach(function(b){b.onclick=function(){
+    root.setAttribute('data-ui',b.getAttribute('data-lang'));try{localStorage.setItem('study-lang',lang())}catch(e){}
+    paintLang();paintTheme();sendTheme();show(true);
+  }});
+  paintLang();
+  themeBtn.onclick=function(){var t=theme()==='dark'?'light':'dark';root.setAttribute('data-theme',t);try{localStorage.setItem('study-theme',t)}catch(e){}paintTheme();sendTheme()};
+  frame.addEventListener('load',sendTheme);paintTheme();
+  function enc(id){return id.split('/').map(encodeURIComponent).join('/')}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function show(keepFrame){
+    var h=decodeURIComponent(location.hash.slice(1));
+    document.body.classList.remove('open');
+    document.querySelectorAll('a.item').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-id')===h)});
+    chip.hidden=true;prev.disabled=next.disabled=true;
+    var idx=all.findIndex(function(l){return l.id===h});
+    if(idx<0){home.hidden=false;frame.hidden=true;frame.removeAttribute('src');crumb.textContent=w('road');
+      if(h.indexOf('stage-')===0){var el=$(h);if(el)el.scrollIntoView({block:'start'})}return}
+    var l=all[idx],pt=lang()==='pt';home.hidden=true;frame.hidden=false;
+    if(!keepFrame||!frame.getAttribute('src'))frame.src=l.src+'?theme='+theme()+'&lang='+lang();
+    document.querySelectorAll('details.area-d').forEach(function(d){if(d.getAttribute('data-stage')===l.stageId)d.open=true});
+    crumb.innerHTML='<a href="#">'+w('road')+'</a> / <a href="#stage-'+encodeURIComponent(l.stageId)+'">'+esc(pt?l.stagePt:l.stage)+'</a> / '+esc(pt?l.titlePt:l.title);
+    var LABEL=LABELS[lang()];chip.hidden=!LABEL[l.status];chip.textContent=LABEL[l.status]||'';chip.className='chip '+l.status;
+    prev.disabled=idx===0;next.disabled=idx===all.length-1;
+    prev.onclick=function(){location.hash='#'+enc(all[idx-1].id)};
+    next.onclick=function(){location.hash='#'+enc(all[idx+1].id)};
+    var act=document.querySelector('a.item.active');if(act)act.scrollIntoView({block:'nearest'});
+  }
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  q.addEventListener('input',function(){
+    var t=norm(q.value.trim()),on=t.length>0;
+    document.querySelectorAll('aside .item').forEach(function(a){a.hidden=on&&norm(a.getAttribute('data-q')).indexOf(t)<0});
+    document.querySelectorAll('details.area-d').forEach(function(d){var has=!!d.querySelector('.item:not([hidden])');d.hidden=on&&!has;if(on)d.open=has});
+  });
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){var a=document.querySelector('a.item:not([hidden])');if(a&&q.value.trim()){location.hash=a.getAttribute('href')}}if(e.key==='Escape'){q.value='';q.dispatchEvent(new Event('input'));q.blur()}});
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q&&!/input|textarea/i.test((document.activeElement||{}).tagName||'')){e.preventDefault();q.focus()}});
+  $('menu').onclick=function(){document.body.classList.toggle('open')};
+  window.addEventListener('hashchange',function(){show()});show();
+})();
+</script>
+</body></html>

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenRouter: one API, many models</title>
+<script type="application/json" id="lesson-meta">{"title":"OpenRouter: one API, many models","title_pt":"OpenRouter: uma API, vários modelos","area":"LLM APIs","order":1,"status":"new","updated":"2026-12-07"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Oxanium:wght@600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){var r=document.documentElement;function set(t){if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}
+var m=/[?&]theme=(dark|light)/.exec(location.search);
+set(m?m[1]:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+window.addEventListener('message',function(e){if(e.data&&e.data.studyTheme)set(e.data.studyTheme)});})();
+</script>
+<style>
+:root{
+  --bg:#fff;--subtle:#F5F7F9;--ink:#1B2632;--body:#263444;--muted:#4A5D72;--faint:#677A8E;
+  --line:#E3E8ED;--line2:#CBD3DB;--sand-bg:#FCFAF7;--sand-line:#E6D5C1;--sand-ink:#5B4630;
+  --terms:#5A4BD1;--terms-bg:#ECEAFB;--ok:#2F8A5B;--ok-bg:#E3F3EA;--bad:#B83A31;--bad-bg:#FBE6E3;--focus:#3767A8;
+  --blue:#3767A8;--amber:#B87A12;--purple:#5A4BD1;--green:#2F8A5B;--teal:#0E7C86;--sandc:#8A6A3F;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--body);font:400 16px/1.6 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px;max-width:1400px;margin:0 auto;padding:0 28px}
+main{min-width:0;padding:32px 0 80px}
+section>p,section>.key,section>dl,section>ul,section>h3{max-width:80ch}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0;font-size:14px}
+.toc b{display:block;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px 10px}
+.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:var(--r);border-left:2px solid transparent}
+.toc a:hover{background:var(--subtle);color:var(--ink)}
+.toc a.on{color:var(--ink);font-weight:500;border-left-color:var(--blue);background:var(--subtle)}
+.toc a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toc i{font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--faint);width:14px}
+@media(max-width:900px){body{display:block;padding:0 16px}.toc{display:none}}
+h1{font-size:clamp(24px,3.4vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.03em;text-wrap:balance;color:var(--ink);margin:0 0 8px}
+h2{font-family:Oxanium,Onest,sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec,var(--blue));margin:0;display:flex;align-items:center;gap:10px}
+h2 .ic{width:26px;height:26px;border-radius:var(--r);display:grid;place-items:center;background:color-mix(in srgb,var(--sec,var(--blue)) 12%,var(--bg));font:600 12px "JetBrains Mono",monospace}
+.promise{color:var(--muted);font-size:17px;margin:0 0 24px}
+section{border-top:1px solid var(--line);padding:24px 0;--sec:var(--blue)}
+section.amber{--sec:var(--amber)}section.purple{--sec:var(--purple)}section.green{--sec:var(--green)}section.teal{--sec:var(--teal)}section.sand{--sec:var(--sandc)}
+section h3{font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--ink);margin:10px 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;font-variant-numeric:tabular-nums}
+pre{background:#0F161E;color:#D9DFE5;border-radius:var(--r);padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 "JetBrains Mono",monospace;margin:12px 0}
+.key{background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:12px 14px;color:var(--sand-ink);margin:14px 0}
+.key b{font-weight:600}
+.map{border:1px solid var(--line2);border-radius:var(--r);background:var(--subtle);padding:14px;margin-bottom:8px}
+.map svg{width:100%;height:auto;display:block}
+.fig{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0;background:var(--bg)}
+.fig svg{width:100%;height:auto;display:block}
+dl{margin:12px 0 0}
+dt{display:inline-block;color:var(--terms);background:var(--terms-bg);border-radius:var(--r);padding:0 8px;font-weight:500;margin-top:12px}
+dd{margin:4px 0 0}
+dd .avoid{color:var(--faint);font-size:14px}
+.q{border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin:12px 0}
+.q p.t{font-weight:500;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--body);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--subtle)}.opt:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.why{display:none;margin-top:8px;padding:10px 12px;border-radius:var(--r);background:var(--subtle);border:1px solid var(--line)}
+.q.done .why{display:block}
+.src a{color:var(--focus)}
+.src li{margin:6px 0}
+.next{display:inline-block;font-size:12px;font-weight:500;color:var(--sand-ink);background:var(--sand-bg);border:1px solid var(--sand-line);border-radius:var(--r);padding:0 8px;margin-left:8px}
+@media print{.why{display:block}.opt{cursor:default}}
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#121820;--subtle:#1A222C;--ink:#E8EEF4;--body:#CBD5DF;--muted:#9FAEBD;--faint:#8A9BAD;
+  --line:#273342;--line2:#37475A;--sand-bg:#221D16;--sand-line:#5A4A33;--sand-ink:#E6D1B0;
+  --terms:#B0A5FF;--terms-bg:#26224A;--ok:#5BC48A;--ok-bg:#12301F;--bad:#F2847A;--bad-bg:#3A1B19;--focus:#7FAAE6;
+  --blue:#7FAAE6;--amber:#E3AE45;--purple:#B0A5FF;--green:#5BC48A;--teal:#4FC3CC;--sandc:#CDAE76}
+h2 .ic{background:color-mix(in srgb,var(--sec,var(--blue)) 14%,var(--bg))}
+html[data-theme="dark"] pre{background:#0A0F15;border:1px solid var(--line)}
+html[data-theme="dark"] [style*="677A8E"]{color:var(--faint)!important}
+html[data-theme="dark"] svg [fill="#263444"]{fill:#CBD5DF}
+html[data-theme="dark"] svg [fill="#1B2632"]{fill:#E8EEF4}
+html[data-theme="dark"] svg [fill="#fff"]{fill:#1A222C}
+html[data-theme="dark"] svg [fill="#677A8E"]{fill:#8A9BAD}
+html[data-theme="dark"] svg [stroke="#CBD3DB"]{stroke:#4A5C72}
+html[data-theme="dark"] svg [fill="#B83A31"]{fill:#F2847A}
+html[data-theme="dark"] svg [stroke="#B83A31"]{stroke:#F2847A}
+html[data-theme="dark"] svg [fill="#FBE6E3"]{fill:#3A1B19}
+html[data-theme="dark"] svg [fill="#5A4BD1"]{fill:#B0A5FF}
+html[data-theme="dark"] svg [stroke="#5A4BD1"]{stroke:#B0A5FF}
+html[data-theme="dark"] svg [fill="#ECEAFB"]{fill:#26224A}
+html[data-theme="dark"] svg [fill="#FCFAF7"]{fill:#221D16}
+html[data-theme="dark"] svg [fill="#5B4630"]{fill:#E6D1B0}
+html[data-theme="dark"] svg [fill="#3767A8"]{fill:#7FAAE6}
+html[data-theme="dark"] svg [stroke="#3767A8"]{stroke:#7FAAE6}
+.langbar{position:fixed;top:12px;right:16px;z-index:5;display:flex;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);overflow:hidden}
+.langbar button{background:none;border:0;padding:4px 6px;line-height:0;cursor:pointer;opacity:.45}
+.langbar button svg{width:24px;height:17px;border-radius:2px;display:block}
+.langbar button.on{opacity:1;background:var(--subtle)}
+[data-lang][hidden]{display:none}
+@media print{.langbar{display:none}}
+
+section>ol,section>table,section>.rx,section>details{max-width:90ch}
+.rx{border:1px solid var(--teal);background:color-mix(in srgb,var(--teal) 7%,var(--bg));border-radius:var(--r);padding:12px 16px;margin:14px 0}
+.rx h4{margin:0 0 6px;font:600 12px Oxanium,Onest,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--teal)}
+.rx ol,.rx ul{margin:6px 0;padding-left:20px}.rx li{margin:6px 0}.rx li>p{margin:4px 0}.rx li+li{margin-top:14px}.rx p:last-child{margin-bottom:0}
+details.iq{border:1px solid var(--line2);border-radius:var(--r);margin:8px 0;background:var(--bg)}
+details.iq summary{cursor:pointer;padding:10px 14px;font-weight:500;color:var(--ink);list-style:none;display:flex;gap:10px}
+details.iq summary::-webkit-details-marker{display:none}
+details.iq summary:before{content:"Q";font:500 12px "JetBrains Mono",monospace;color:var(--sec,var(--blue));padding-top:3px}
+details.iq[open] summary{border-bottom:1px solid var(--line)}
+details.iq>div{padding:10px 14px 4px}
+details.iq summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lvl{display:inline-block;font:500 11px "JetBrains Mono",monospace;color:var(--faint);border:1px solid var(--line2);border-radius:var(--r);padding:0 6px;margin-left:auto;align-self:center;white-space:nowrap}
+table.tb{border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow:auto}
+table.tb th,table.tb td{border:1px solid var(--line2);padding:6px 10px;text-align:left;vertical-align:top}
+table.tb th{background:var(--subtle);color:var(--ink);font-weight:600}
+@media print{details.iq>div{display:block}}
+</style>
+</head>
+<body>
+<div class="langbar" role="group" aria-label="Language"><button data-l="pt" title="Português" aria-label="Português"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#229E45"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#F8E509"/><circle cx="14" cy="10" r="4.6" fill="#2B49A3"/><path d="M9.6 9.1c3-.9 6.2-.5 8.9 1.1" stroke="#fff" stroke-width=".9" fill="none"/></svg></button><button data-l="en" title="English" aria-label="English"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#fff"/><g fill="#B22234"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.31" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#3C3B6E"/></svg></button></div>
+<main>
+<div data-lang="pt">
+<h1>OpenRouter: uma API, vários modelos</h1>
+<p class="promise">Depois desta lição você explica o que um gateway de LLM resolve, como o OpenRouter escolhe modelo e provedor, e o que ainda falta no Rastrix para ele aguentar um incidente às 3 da manhã.</p>
+
+<div class="map"><svg viewBox="0 0 680 150" role="img" aria-label="Rastrix chama o OpenRouter, que escolhe modelo e provedor">
+<g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+<rect x="10" y="55" width="110" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="65" y="80" fill="#263444">Rastrix agent</text>
+<rect x="175" y="45" width="150" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="250" y="70" fill="#5A4BD1" font-weight="600">OpenRouter</text><text x="250" y="90" fill="#5A4BD1" font-size="11">models[] + provider{}</text>
+<rect x="390" y="10" width="130" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="455" y="32" fill="#263444">modelo A</text>
+<rect x="390" y="100" width="130" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="455" y="122" fill="#263444">modelo B (fallback)</text>
+<rect x="570" y="2" width="100" height="24" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="620" y="19" fill="#263444" font-size="11">provedor 1</text>
+<rect x="570" y="30" width="100" height="24" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="620" y="47" fill="#B83A31" font-size="11">provedor 2 (503)</text>
+<rect x="570" y="105" width="100" height="24" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="620" y="122" fill="#263444" font-size="11">provedor 3</text>
+</g>
+<g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M120 75H175"/><path d="M325 65L390 30"/><path d="M325 85L390 115"/><path d="M520 25L570 14"/><path d="M520 30L570 42"/><path d="M520 117H570"/></g>
+</svg></div>
+
+<section>
+  <h2><span class="ic">1</span>O cenário</h2>
+  <h3>O agente precisa de um LLM, e o usuário escolhe qual</h3>
+  <p>O Rastrix promete "funciona com qualquer LLM, com a sua chave". O usuário que roda o agente pode querer Claude, GPT, Gemini ou um modelo open-weight barato. Cada empresa tem SDK, formato de request, chave e fatura diferentes. Escrever um adapter por provedor é trabalho que não é o produto.</p>
+  <p>Pior: o Rastrix é usado <b>durante um incidente</b>. Se o único provedor configurado cair às 3h da manhã, o agente de investigação cai junto, no exato momento em que alguém precisa dele.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>O que quebra</h2>
+  <h3>Um modelo só, um provedor só</h3>
+  <p>Hoje o <code>.env.example</code> do Rastrix usa <code>nvidia/nemotron-3-ultra-550b-a55b:free</code>. Imagine que só ele estivesse configurado:</p>
+  <ol>
+    <li>14:02, alerta de latência na API demo. O SRE pergunta ao Rastrix "o que quebrou entre 13:50 e 14:05?".</li>
+    <li>O modelo <code>:free</code> tem limite de <b>20 requisições por minuto</b>, e <b>50 por dia</b> se a conta comprou menos de 10 créditos. Um agente que faz várias chamadas por investigação estoura isso rápido: <code>429 Too Many Requests</code>.</li>
+    <li>Mesmo pagando, o provedor que hospeda o modelo pode responder <code>503</code> ou devolver resposta inválida (<code>502</code>).</li>
+    <li>Resultado: "ChatModelError" na tela, nenhuma causa raiz, e o SRE volta a olhar gráfico na mão.</li>
+  </ol>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Por que quebra</h2>
+  <p>Um mesmo modelo é servido por <b>vários provedores</b> (empresas de inferência), cada um com preço, latência, uptime e até quantização diferentes. E existem vários modelos capazes da mesma tarefa. Se o código aponta para <b>um</b> modelo em <b>um</b> provedor, ele herda todos os pontos únicos de falha e todos os limites daquele par. Trocar de modelo vira mudança de código, não de config.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>O nome</h2>
+  <div class="key"><b>LLM gateway (ou router).</b> Uma camada entre a sua aplicação e os provedores de modelo que expõe uma API única, centraliza chave, cobrança e limites, e roteia cada requisição para um modelo e um provedor, com fallback quando algo falha. O OpenRouter é um gateway hospedado, com endpoint compatível com a API da OpenAI em <code>https://openrouter.ai/api/v1</code>.</div>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>Como se resolve</h2>
+  <h3>Dois níveis de roteamento: modelo e provedor</h3>
+  <p><b>Fallback de modelo</b> (parâmetro <code>models</code>): uma lista em ordem de prioridade. Se os provedores do primeiro modelo estiverem fora, com rate limit ou recusarem por moderação, o OpenRouter tenta o próximo. Você paga pelo modelo que de fato respondeu, e o campo <code>model</code> da resposta diz qual foi. Isso remove o ponto único de falha do <b>modelo</b>.</p>
+  <p><b>Roteamento de provedor</b> (objeto <code>provider</code>): para cada modelo, o OpenRouter escolhe entre os provedores que o servem. Por padrão ele pondera preço, throughput, latência e confiabilidade medidos, e tenta o próximo provedor se um falhar (<code>allow_fallbacks: true</code>). Isso remove o ponto único de falha do <b>provedor</b>.</p>
+  <p>Detalhe que cai em pergunta: com vários modelos, o OpenRouter agrupa os endpoints <b>por modelo</b> antes de ordenar, então o modelo principal sempre é tentado primeiro. Com <code>sort.partition: "none"</code> esse agrupamento some e todos os endpoints de todos os modelos são ordenados juntos. É o que o Rastrix faz hoje com <code>sort: { by: "throughput", partition: "none" }</code>: o modelo mais rápido ganha, mesmo que seja o último da lista.</p>
+
+  <h3>Os campos de <code>provider</code> que valem saber</h3>
+  <table class="tb">
+    <tr><th>Campo</th><th>O que faz</th><th>Quando usar</th></tr>
+    <tr><td><code>sort</code></td><td><code>"price"</code>, <code>"throughput"</code> ou <code>"latency"</code> (ou <code>{by, partition}</code>)</td><td>Escolher o critério principal em vez do balanceamento padrão</td></tr>
+    <tr><td><code>order</code> / <code>only</code> / <code>ignore</code></td><td>Lista de provedores preferidos, permitidos ou proibidos</td><td>Compliance, ou fugir de um provedor ruim</td></tr>
+    <tr><td><code>allow_fallbacks</code></td><td>Padrão <code>true</code>. Se <code>false</code>, falha em vez de trocar de provedor</td><td>Quando reprodutibilidade importa mais que disponibilidade</td></tr>
+    <tr><td><code>require_parameters</code></td><td>Só roteia para provedores que suportam todos os parâmetros enviados</td><td>Sempre que usar <code>tools</code> ou <code>response_format</code></td></tr>
+    <tr><td><code>data_collection</code> / <code>zdr</code></td><td><code>"deny"</code> evita provedores que guardam ou treinam com seus dados; <code>zdr: true</code> exige Zero Data Retention</td><td>Dados sensíveis (logs de incidente podem ter segredos e PII)</td></tr>
+    <tr><td><code>max_price</code></td><td>Teto <b>rígido</b> de preço por token</td><td>Controle de custo</td></tr>
+    <tr><td><code>preferred_max_latency</code></td><td>Preferência <b>suave</b> de latência</td><td>Experiência do usuário</td></tr>
+    <tr><td><code>quantizations</code></td><td>Filtra provedores pela precisão do modelo (ex.: <code>fp8</code>, <code>bf16</code>)</td><td>Quando o mesmo modelo dá respostas piores em um provedor</td></tr>
+  </table>
+  <p>Atalhos no nome do modelo: <code>:nitro</code> ordena por throughput, <code>:floor</code> por preço, <code>:free</code> usa a variante grátis. O router <code>openrouter/free</code> escolhe um modelo grátis aleatório e só cai para outros grátis. O <code>openrouter/auto</code> escolhe o modelo pelo prompt.</p>
+
+  <h3>Erros e retry</h3>
+  <table class="tb">
+    <tr><th>Status</th><th>Significado</th><th>Ação</th></tr>
+    <tr><td>400 / 401</td><td>Request inválido / chave inválida</td><td>Não repetir. Corrigir</td></tr>
+    <tr><td>402</td><td>Sem créditos</td><td>Não repetir. Avisar o usuário com mensagem clara</td></tr>
+    <tr><td>403</td><td>Bloqueado por moderação ou guardrail</td><td>Não repetir</td></tr>
+    <tr><td>408</td><td>Timeout</td><td>Repetir com backoff</td></tr>
+    <tr><td>429</td><td>Rate limit</td><td>Repetir respeitando o header <code>Retry-After</code></td></tr>
+    <tr><td>502 / 503</td><td>Provedor deu erro / nenhum provedor disponível que atende às suas regras de roteamento</td><td>Repetir; se 503 persistir, afrouxar as regras</td></tr>
+  </table>
+  <p>Em streaming (SSE) o status já foi 200 quando o primeiro token sai; um erro no meio chega como <b>evento</b> dentro do stream, então o cliente precisa checar isso.</p>
+
+  <h3>Custo e uso</h3>
+  <p>Toda resposta traz <code>usage</code> com tokens de entrada e saída e o custo em créditos. O OpenRouter diz não cobrar markup sobre o preço de inferência; a taxa fica na compra de créditos (5,5% no cartão, mínimo US$ 0,80). Com BYOK (sua própria chave do provedor) há taxa de 5% acima de uma franquia mensal. Exemplo de conta: um modelo a US$ 3 por milhão de tokens de entrada e US$ 15 por milhão de saída, numa investigação com 40 mil tokens de entrada (logs) e 1.500 de saída, custa 0,04 × 3 + 0,0015 × 15 = <b>US$ 0,14</b>.</p>
+
+  <h3>O que passa pelo gateway</h3>
+  <p>Os recursos dos modelos continuam disponíveis com a mesma forma da API OpenAI: <code>response_format</code> com <code>json_schema</code> (saída estruturada), <code>tools</code> (tool calling), <code>stream: true</code> (SSE) e prompt caching. No caching, o OpenRouter mantém a conversa no mesmo provedor enquanto o cache está quente (sticky routing), porque trocar de provedor perde o cache. Leitura de cache sai bem mais barata (Anthropic cobra 0,1× do preço de entrada).</p>
+
+  <h3>Os trade-offs</h3>
+  <ul>
+    <li><b>Um salto a mais</b> na rede. O OpenRouter roda na borda (Cloudflare Workers), mas não publica o overhead em ms; meça o seu TTFT.</li>
+    <li><b>Mais um fornecedor</b> no caminho crítico. Se o OpenRouter cair, tudo cai. Alternativa self-hosted: um proxy como o LiteLLM.</li>
+    <li><b>Mesmo modelo, resultado diferente</b> entre provedores (quantização, versão de serving). Para evals reprodutíveis, fixe <code>order</code> e <code>allow_fallbacks: false</code>.</li>
+  </ul>
+</section>
+
+<section class="green">
+  <h2><span class="ic">R</span>No Rastrix</h2>
+  <div class="rx"><h4>Já feito (PR #80)</h4>
+  <p><code>OpenRouterChatModel</code> com lista de fallback em <code>CHAT_MODELS</code>, <code>retryCodes: ["429", "5XX"]</code>, erro claro quando <code>finishReason === "length"</code>, <code>temperature: 0.2</code> e o modelo usado devolvido em <code>ChatMessage.model</code>. Boa base.</p></div>
+  <div class="rx"><h4>O que eu adicionaria agora</h4>
+  <p>Chave para entender todos os pontos: o OpenRouter não roda o modelo. Ele repassa o seu prompt para um <b>provedor</b> (a empresa que hospeda o modelo). Quase tudo abaixo é regra sobre <b>para qual provedor</b> o pedido pode ir. Os arquivos citados são do <code>agent/</code>.</p>
+  <ol>
+    <li><b>Privacidade dos logs.</b>
+      <p><i>O que é:</i> cada provedor tem sua política de dados; alguns guardam o prompt, outros treinam modelo com ele. <code>data_collection: "deny"</code> diz "só me mande para provedor que não guarda nem treina com meus dados". <code>zdr: true</code> é mais forte: só provedor com Zero Data Retention, que não guarda nada.</p>
+      <p><i>Por quê:</i> o prompt do Rastrix leva logs de incidente da empresa do usuário: stack trace, IP, às vezes um token vazado. Sem a regra, isso pode ficar no servidor de um terceiro que você nem escolheu. Dito no README, vira argumento de venda para quem vai plugar o Grafana da empresa.</p>
+      <p><i>No código:</i> em <code>src/shared/config.ts</code>, dentro de <code>provider</code>, adicione <code>dataCollection: "deny"</code> e <code>zdr: true</code> (no SDK os nomes são camelCase).</p>
+      <p><i>Cuidado:</i> sobram menos provedores; se nenhum atender, volta <code>503</code>. Os endpoints grátis tendem a ser os que guardam dados, então teste o <code>openrouter/free</code> com essa regra antes de deixá-la como padrão (inferência, confirme).</p></li>
+    <li><b>Reavaliar <code>partition: "none"</code>.</b>
+      <p><i>O que é:</i> com a lista <code>[A, B, C]</code> (A é o principal), o padrão do OpenRouter tenta os provedores de A primeiro e só vai para B se A falhar. Com <code>partition: "none"</code>, os provedores dos três modelos entram numa fila só, ordenada por throughput: ganha o mais rápido, mesmo que seja C, o modelo mais fraco.</p>
+      <p><i>Por quê:</i> em análise de causa raiz, um modelo melhor que leva 3 s a mais vale mais que um rápido que erra o diagnóstico.</p>
+      <p><i>No código:</i> troque o <code>sort</code> do <code>config.ts</code> por <code>sort: "latency"</code> (string simples, sem <code>partition</code>): o principal vem primeiro e, dentro dele, ganha o provedor mais rápido. Os testes que conferem <code>partition: "none"</code> mudam junto.</p>
+      <p><i>ADR:</i> meia página com "decidi X, por causa de Y, perco Z". Bom material de entrevista.</p></li>
+    <li><b>Registrar uso e custo.</b>
+      <p><i>O que é:</i> toda resposta do OpenRouter traz <code>usage</code> com tokens de entrada, de saída e o custo. Hoje o <code>complete()</code> do <code>OpenRouterChatModel</code> lê só <code>choices</code> e <code>model</code> e descarta o <code>usage</code>.</p>
+      <p><i>No código:</i> logue modelo, tokens e custo a cada chamada.</p>
+      <p><i>Por quê:</i> você descobre quanto custa uma investigação (o exemplo da seção 5 dá US$ 0,14), vê quando um prompt explodiu com log demais e, depois, isso vira atributo de span OpenTelemetry (<code>gen_ai.usage.input_tokens</code>) no Grafana do stack LGTM que já está no repo. O Rastrix passa a ser observado pela mesma ferramenta que ele investiga.</p></li>
+    <li><b><code>require_parameters: true</code>.</b>
+      <p><i>O que é:</i> quando o agente mandar <code>tools</code> (ex.: consultar o Loki) ou <code>response_format</code> com JSON Schema, nem todo provedor suporta. Sem a flag, o pedido pode cair num provedor que <b>ignora o parâmetro em silêncio</b>: o modelo responde texto livre em vez de chamar a tool e o seu código quebra. Com a flag, só vão os provedores que suportam tudo o que você enviou.</p>
+      <p><i>Quando:</i> hoje o Rastrix só manda texto, então ainda não precisa. Entra no dia em que houver tools.</p></li>
+    <li><b>Tratar 402 e 401 à parte.</b>
+      <p><i>O que é:</i> hoje qualquer erro do SDK vira <code>ChatModelError</code> com a mensagem crua (ex.: "No auth credentials found"). O usuário não sabe o que fazer com isso.</p>
+      <p><i>No código:</i> no <code>catch</code> do <code>#send</code>, leia o <code>statusCode</code> do erro (o SDK lança <code>OpenRouterError</code> com esse campo) e troque a mensagem: 401 vira "chave do OpenRouter inválida, confira OPENROUTER_API_KEY"; 402 vira "sem créditos no OpenRouter".</p>
+      <p><i>Por quê:</i> são os erros mais comuns de quem instala um projeto open source pela primeira vez, e nenhum se resolve com retry. A mensagem precisa dizer o que fazer.</p></li>
+    <li><b>Timeout e teto de custo.</b>
+      <p><i>Timeout:</i> se um provedor travar (não responde nem dá erro), a requisição fica pendurada e o SRE fica olhando o loading. O SDK aceita <code>timeoutMs</code>: coloque, por exemplo, <code>60000</code> nas opções do <code>send</code>, ao lado do <code>retryCodes</code>.</p>
+      <p><i><code>max_price</code>:</i> teto em USD por milhão de tokens; provedor mais caro é descartado. Com fallback, se o principal cair, o OpenRouter pode ir para um modelo caro sem você saber, e quem paga é o usuário, com a chave dele. Também é filtro rígido: se nada couber no teto, volta <code>503</code>.</p></li>
+    <li><b>Modelos <code>:free</code> só em dev.</b>
+      <p><i>O que é:</i> o padrão de <code>CHAT_MODELS</code> no <code>config.ts</code> é <code>openrouter/free</code>. O limite é 20 requisições por minuto e 50 por dia se a conta comprou menos de 10 créditos.</p>
+      <p><i>Por quê:</i> um agente faz várias chamadas por investigação; 50 por dia acabam em poucos incidentes.</p>
+      <p><i>No README:</i> "free é para testar; para uso real, coloque um modelo pago em <code>CHAT_MODELS</code>".</p></li>
+  </ol></div>
+<pre>// POST https://openrouter.ai/api/v1/chat/completions
+{
+  "models": ["anthropic/claude-sonnet-4.5", "openai/gpt-5-mini"],
+  "messages": [ ... ],
+  "temperature": 0.2,
+  "max_tokens": 2048,
+  "provider": {
+    "sort": "latency",              // dentro de cada modelo; o principal vem primeiro
+    "data_collection": "deny",
+    "zdr": true,
+    "require_parameters": true,
+    "max_price": { "prompt": 5, "completion": 20 }   // USD por milhão de tokens
+  }
+}
+// No SDK TypeScript os campos são camelCase (dataCollection, requireParameters...).</pre>
+  <p>Os nomes de modelo acima são exemplo; confira os disponíveis em openrouter.ai/models.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Termos</h2>
+  <dl>
+    <dt>LLM gateway</dt><dd>Camada única entre a aplicação e vários provedores de modelo. <span class="avoid">Evite: "wrapper da OpenAI".</span></dd>
+    <dt>Provedor (provider)</dt><dd>Empresa que hospeda e serve um modelo (ex.: um mesmo Llama servido por várias). <span class="avoid">Evite: confundir com o criador do modelo.</span></dd>
+    <dt>Fallback de modelo</dt><dd>Tentar o próximo modelo da lista <code>models</code> quando o atual falha.</dd>
+    <dt>Fallback de provedor</dt><dd>Tentar outro provedor do mesmo modelo (<code>allow_fallbacks</code>).</dd>
+    <dt>BYOK</dt><dd>Bring Your Own Key: usar sua chave do provedor através do gateway.</dd>
+    <dt>ZDR</dt><dd>Zero Data Retention: o provedor não guarda prompt nem resposta.</dd>
+    <dt>Sticky routing</dt><dd>Manter a conversa no mesmo provedor para aproveitar o prompt cache.</dd>
+  </dl>
+</section>
+<section class="amber">
+  <h2><span class="ic">I</span>Na entrevista</h2>
+  <p>Perguntas reais de entrevista para esse tema. Tente responder em voz alta antes de abrir a resposta. Para treinar em inglês, troque o idioma no topo da página.</p>
+<details class="iq"><summary>Por que usar um gateway como o OpenRouter em vez de chamar a OpenAI direto?</summary><div>
+<p>Uma API e uma chave para muitos modelos, então trocar de modelo é configuração, não código. O fallback entre modelos e provedores já vem pronto e remove pontos únicos de falha. Um lugar só para custo, limites e política de dados. O preço disso: um salto de rede a mais e um fornecedor a mais no caminho crítico. No Rastrix isso importa porque o usuário traz o próprio modelo, e o agente precisa funcionar durante uma queda.</p></div></details>
+<details class="iq"><summary>Como deixar uma feature de LLM resiliente quando um provedor cai?</summary><div>
+<p>Em camadas: retry com backoff exponencial e jitter para 408/429/5xx, respeitando o Retry-After; fallback de provedor para o mesmo modelo; fallback para um segundo modelo que eu já avaliei; timeout por chamada; e um modo degradado (ex.: devolver as evidências brutas sem o resumo). Nunca faço retry de 400/401/402, e registro qual modelo respondeu de fato, para rastrear problemas de qualidade.</p></div></details>
+<details class="iq"><summary>Qual a diferença entre fallback de modelo e fallback de provedor?</summary><div>
+<p>O fallback de provedor mantém o modelo e troca quem o serve: mesmo comportamento, outra infraestrutura. O fallback de modelo troca o modelo: qualidade, preço e formato de saída diferentes, então o modelo reserva precisa passar nas mesmas evals que o principal. Muitos times esquecem isso e colocam um fallback que piora as respostas sem ninguém perceber.</p></div></details>
+<details class="iq"><summary>Como você controlaria o custo das chamadas de LLM em produção?</summary><div>
+<p>Primeiro medir: tokens e custo por requisição e por feature, a partir do campo <code>usage</code>. Depois as alavancas: modelo menor para os passos fáceis, roteamento por preço, prompt caching para o prefixo que não muda, contexto menor (buscar menos trechos, e melhores), teto de tokens de saída, teto de preço por token e orçamento ou alerta por chave.</p></div></details>
+<details class="iq"><summary>Mesmo modelo, dois provedores, respostas diferentes. Por quê, e o que você faz?</summary><div>
+<p>Provedores podem rodar quantizações diferentes (fp8 vs bf16), versões de serving diferentes ou parâmetros padrão diferentes. Para evals e debug, fixo o provedor (<code>order</code> + <code>allow_fallbacks: false</code>) ou filtro por quantização, e registro modelo e provedor de cada requisição para poder comparar.</p></div></details>
+<details class="iq"><summary>Como você protege dados sensíveis que manda para modelos de terceiros?</summary><div>
+<p>Mandar menos: remover segredos e dados pessoais (PII) antes do prompt. Rotear só para provedores sem data collection e com zero data retention. Guardar um registro do que foi enviado. Para dados regulados, considerar um modelo self-hosted ou um endpoint privado. No Rastrix o risco são os logs: tokens e dados de cliente aparecem em stack traces.</p></div></details>
+</section>
+<section class="teal" id="check-pt">
+  <h2><span class="ic">?</span>Check</h2>
+<div class="q" data-answer="2" data-id="pt-q1">
+  <p class="t">O Rastrix lista os modelos A, B e C e usa <code>sort: { by: "throughput", partition: "none" }</code>. O modelo C é o mais rápido. Qual modelo responde primeiro?</p>
+  <button class="opt" data-i="0">A, porque é o primeiro da lista</button>
+  <button class="opt" data-i="1">B, a opção do meio é o padrão</button>
+  <button class="opt" data-i="2">C, porque o partition none ordena juntos os endpoints de todos os modelos</button>
+  <div class="why">Sem partition, os endpoints ficam agrupados por modelo e A vai primeiro. Com <code>partition: "none"</code> o agrupamento some e ganha o endpoint mais rápido, seja de qual modelo for.</div>
+</div>
+<div class="q" data-answer="1" data-id="pt-q2">
+  <p class="t">O agente recebe HTTP 402 do OpenRouter. O que ele deve fazer?</p>
+  <button class="opt" data-i="0">Tentar de novo com backoff exponencial</button>
+  <button class="opt" data-i="1">Parar e avisar o usuário que a conta está sem créditos</button>
+  <button class="opt" data-i="2">Trocar para o próximo modelo da lista</button>
+  <div class="why">402 significa sem créditos. Tentar de novo ou trocar de modelo falha do mesmo jeito; quem precisa agir é o usuário.</div>
+</div>
+<div class="q" data-answer="0" data-id="pt-q3">
+  <p class="t">Você passa a enviar <code>response_format: json_schema</code>. Às vezes a resposta vem em texto livre. Qual a correção mais provável?</p>
+  <button class="opt" data-i="0">Usar <code>provider.require_parameters: true</code></button>
+  <button class="opt" data-i="1">Aumentar a temperatura</button>
+  <button class="opt" data-i="2">Usar <code>partition: "none"</code></button>
+  <div class="why">Alguns provedores ignoram parâmetros que não suportam. O <code>require_parameters</code> roteia só para provedores que suportam todos.</div>
+</div>
+</section>
+<section class="sand src">
+  <h2><span class="ic">S</span>Fontes</h2>
+<ul>
+  <li><a href="https://openrouter.ai/docs/guides/routing/provider-routing">OpenRouter: Provider routing</a> <span class="next">read next</span></li>
+  <li><a href="https://openrouter.ai/docs/guides/routing/model-fallbacks">OpenRouter: Model fallbacks</a></li>
+  <li><a href="https://openrouter.ai/docs/api_reference/errors-and-debugging">OpenRouter: Errors and debugging</a></li>
+  <li><a href="https://openrouter.ai/docs/api_reference/limits">OpenRouter: Limits (free models)</a></li>
+  <li><a href="https://openrouter.ai/docs/guides/features/zdr">OpenRouter: Zero Data Retention</a></li>
+  <li><a href="https://openrouter.ai/docs/guides/best-practices/prompt-caching">OpenRouter: Prompt caching</a></li>
+  <li><a href="https://openrouter.ai/docs/guides/best-practices/latency-and-performance">OpenRouter: Latency and performance</a></li>
+  <li><a href="https://github.com/jaugustodev/rastrix/blob/main/agent/src/infra/openrouter/openrouter-chat.model.ts">Rastrix: openrouter-chat.model.ts</a></li>
+</ul>
+</section>
+</div>
+
+<div data-lang="en" hidden>
+<h1>OpenRouter: one API, many models</h1>
+<p class="promise">After this lesson you can explain what an LLM gateway solves, how OpenRouter picks a model and a provider, and what Rastrix still needs to survive an incident at 3 a.m.</p>
+
+<div class="map"><svg viewBox="0 0 680 150" role="img" aria-label="Rastrix calls OpenRouter, which picks a model and a provider">
+<g font-family="Onest,sans-serif" font-size="13" text-anchor="middle">
+<rect x="10" y="55" width="110" height="40" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="65" y="80" fill="#263444">Rastrix agent</text>
+<rect x="175" y="45" width="150" height="60" rx="4" fill="#ECEAFB" stroke="#5A4BD1"/><text x="250" y="70" fill="#5A4BD1" font-weight="600">OpenRouter</text><text x="250" y="90" fill="#5A4BD1" font-size="11">models[] + provider{}</text>
+<rect x="390" y="10" width="130" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="455" y="32" fill="#263444">model A</text>
+<rect x="390" y="100" width="130" height="34" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="455" y="122" fill="#263444">model B (fallback)</text>
+<rect x="570" y="2" width="100" height="24" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="620" y="19" fill="#263444" font-size="11">provider 1</text>
+<rect x="570" y="30" width="100" height="24" rx="4" fill="#FBE6E3" stroke="#B83A31"/><text x="620" y="47" fill="#B83A31" font-size="11">provider 2 (503)</text>
+<rect x="570" y="105" width="100" height="24" rx="4" fill="#fff" stroke="#CBD3DB"/><text x="620" y="122" fill="#263444" font-size="11">provider 3</text>
+</g>
+<g stroke="#3767A8" stroke-width="1.5" fill="none"><path d="M120 75H175"/><path d="M325 65L390 30"/><path d="M325 85L390 115"/><path d="M520 25L570 14"/><path d="M520 30L570 42"/><path d="M520 117H570"/></g>
+</svg></div>
+
+<section>
+  <h2><span class="ic">1</span>The scenario</h2>
+  <h3>The agent needs an LLM, and the user picks which one</h3>
+  <p>Rastrix promises "works with any LLM, using your own key". The person running it may want Claude, GPT, Gemini or a cheap open-weight model. Each vendor has its own SDK, request format, key and bill. Writing one adapter per vendor is work that is not the product.</p>
+  <p>Worse: Rastrix is used <b>during an incident</b>. If the only configured provider goes down at 3 a.m., the investigation agent goes down with it, exactly when someone needs it.</p>
+</section>
+
+<section class="amber">
+  <h2><span class="ic">2</span>What breaks</h2>
+  <h3>One model, one provider</h3>
+  <p>Today Rastrix's <code>.env.example</code> uses <code>nvidia/nemotron-3-ultra-550b-a55b:free</code>. Imagine it were the only one configured:</p>
+  <ol>
+    <li>14:02, latency alert on the demo API. The SRE asks Rastrix "what broke between 13:50 and 14:05?".</li>
+    <li>The <code>:free</code> model is limited to <b>20 requests per minute</b>, and <b>50 per day</b> if the account bought fewer than 10 credits. An agent that makes several calls per investigation hits that fast: <code>429 Too Many Requests</code>.</li>
+    <li>Even on a paid model, the provider hosting it can answer <code>503</code> or return an invalid response (<code>502</code>).</li>
+    <li>Result: "ChatModelError" on screen, no root cause, and the SRE is back to staring at charts by hand.</li>
+  </ol>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">3</span>Why it breaks</h2>
+  <p>The same model is served by <b>several providers</b> (inference companies), each with different price, latency, uptime and even quantization. And several models can do the same task. If the code points at <b>one</b> model on <b>one</b> provider, it inherits every single point of failure and every limit of that pair. Switching models becomes a code change, not a config change.</p>
+</section>
+
+<section class="green">
+  <h2><span class="ic">4</span>The name</h2>
+  <div class="key"><b>LLM gateway (or router).</b> A layer between your app and the model providers that exposes one API, centralizes keys, billing and limits, and routes each request to a model and a provider, with fallback when something fails. OpenRouter is a hosted gateway with an OpenAI-compatible endpoint at <code>https://openrouter.ai/api/v1</code>.</div>
+</section>
+
+<section class="teal">
+  <h2><span class="ic">5</span>How it is solved</h2>
+  <h3>Two levels of routing: model and provider</h3>
+  <p><b>Model fallback</b> (<code>models</code> parameter): a list in priority order. If the first model's providers are down, rate-limited or refuse for moderation, OpenRouter tries the next one. You pay for the model that actually answered, and the response's <code>model</code> field tells you which. This removes the <b>model</b> single point of failure.</p>
+  <p><b>Provider routing</b> (<code>provider</code> object): for each model, OpenRouter picks among the providers serving it. By default it weighs measured price, throughput, latency and reliability, and moves to the next provider if one fails (<code>allow_fallbacks: true</code>). This removes the <b>provider</b> single point of failure.</p>
+  <p>A detail that shows up in questions: with several models, OpenRouter groups endpoints <b>by model</b> before sorting, so the primary model is always tried first. With <code>sort.partition: "none"</code> that grouping goes away and all endpoints of all models are sorted together. That is what Rastrix does today with <code>sort: { by: "throughput", partition: "none" }</code>: the fastest model wins, even if it is last in the list.</p>
+
+  <h3>The <code>provider</code> fields worth knowing</h3>
+  <table class="tb">
+    <tr><th>Field</th><th>What it does</th><th>When to use</th></tr>
+    <tr><td><code>sort</code></td><td><code>"price"</code>, <code>"throughput"</code> or <code>"latency"</code> (or <code>{by, partition}</code>)</td><td>Pick one main criterion instead of the default balance</td></tr>
+    <tr><td><code>order</code> / <code>only</code> / <code>ignore</code></td><td>Preferred, allowed or blocked providers</td><td>Compliance, or avoiding a bad provider</td></tr>
+    <tr><td><code>allow_fallbacks</code></td><td>Default <code>true</code>. If <code>false</code>, fail instead of switching provider</td><td>When reproducibility matters more than availability</td></tr>
+    <tr><td><code>require_parameters</code></td><td>Only route to providers that support every parameter you sent</td><td>Whenever you use <code>tools</code> or <code>response_format</code></td></tr>
+    <tr><td><code>data_collection</code> / <code>zdr</code></td><td><code>"deny"</code> skips providers that store or train on your data; <code>zdr: true</code> requires Zero Data Retention</td><td>Sensitive data (incident logs can hold secrets and PII)</td></tr>
+    <tr><td><code>max_price</code></td><td><b>Hard</b> price cap per token</td><td>Cost control</td></tr>
+    <tr><td><code>preferred_max_latency</code></td><td><b>Soft</b> latency preference</td><td>User experience</td></tr>
+    <tr><td><code>quantizations</code></td><td>Filter providers by model precision (e.g. <code>fp8</code>, <code>bf16</code>)</td><td>When the same model answers worse on one provider</td></tr>
+  </table>
+  <p>Shortcuts in the model name: <code>:nitro</code> sorts by throughput, <code>:floor</code> by price, <code>:free</code> uses the free variant. The <code>openrouter/free</code> router picks a random free model and only falls back to other free ones. <code>openrouter/auto</code> picks the model from the prompt.</p>
+
+  <h3>Errors and retries</h3>
+  <table class="tb">
+    <tr><th>Status</th><th>Meaning</th><th>Action</th></tr>
+    <tr><td>400 / 401</td><td>Bad request / bad key</td><td>Don't retry. Fix it</td></tr>
+    <tr><td>402</td><td>Out of credits</td><td>Don't retry. Tell the user clearly</td></tr>
+    <tr><td>403</td><td>Blocked by moderation or a guardrail</td><td>Don't retry</td></tr>
+    <tr><td>408</td><td>Timeout</td><td>Retry with backoff</td></tr>
+    <tr><td>429</td><td>Rate limited</td><td>Retry, honoring the <code>Retry-After</code> header</td></tr>
+    <tr><td>502 / 503</td><td>Provider error / no provider available that meets your routing rules</td><td>Retry; if 503 persists, relax the rules</td></tr>
+  </table>
+  <p>When streaming (SSE) the status is already 200 once the first token leaves; an error midway arrives as an <b>event</b> inside the stream, so the client must check for it.</p>
+
+  <h3>Cost and usage</h3>
+  <p>Every response carries <code>usage</code> with input and output tokens and the cost in credits. OpenRouter says it adds no markup on inference price; the fee is on buying credits (5.5% by card, US$0.80 minimum). With BYOK (your own provider key) there is a 5% fee above a monthly allowance. Worked example: a model at US$3 per million input tokens and US$15 per million output, for an investigation with 40k input tokens (logs) and 1.5k output, costs 0.04 × 3 + 0.0015 × 15 = <b>US$0.14</b>.</p>
+
+  <h3>What passes through the gateway</h3>
+  <p>Model features keep the OpenAI API shape: <code>response_format</code> with <code>json_schema</code> (structured output), <code>tools</code> (tool calling), <code>stream: true</code> (SSE) and prompt caching. For caching, OpenRouter keeps a conversation on the same provider while the cache is warm (sticky routing), because switching provider loses the cache. Cache reads are much cheaper (Anthropic charges 0.1× the input price).</p>
+
+  <h3>The trade-offs</h3>
+  <ul>
+    <li><b>One more network hop.</b> OpenRouter runs at the edge (Cloudflare Workers) but does not publish its overhead in ms; measure your own TTFT.</li>
+    <li><b>One more vendor</b> on the critical path. If OpenRouter is down, everything is down. Self-hosted alternative: a proxy such as LiteLLM.</li>
+    <li><b>Same model, different output</b> across providers (quantization, serving version). For reproducible evals, pin <code>order</code> and set <code>allow_fallbacks: false</code>.</li>
+  </ul>
+</section>
+
+<section class="green">
+  <h2><span class="ic">R</span>In Rastrix</h2>
+  <div class="rx"><h4>Already shipped (PR #80)</h4>
+  <p><code>OpenRouterChatModel</code> with a fallback list in <code>CHAT_MODELS</code>, <code>retryCodes: ["429", "5XX"]</code>, a clear error when <code>finishReason === "length"</code>, <code>temperature: 0.2</code> and the model used returned in <code>ChatMessage.model</code>. Good base.</p></div>
+  <div class="rx"><h4>What I would add now</h4>
+  <p>The key to every point: OpenRouter does not run the model. It forwards your prompt to a <b>provider</b> (the company hosting the model). Almost everything below is a rule about <b>which provider</b> a request may go to. The files named are in <code>agent/</code>.</p>
+  <ol>
+    <li><b>Log privacy.</b>
+      <p><i>What it is:</i> each provider has its own data policy; some store the prompt, some train on it. <code>data_collection: "deny"</code> says "only send me to providers that neither store nor train on my data". <code>zdr: true</code> is stricter: only providers with Zero Data Retention, which keep nothing.</p>
+      <p><i>Why:</i> Rastrix prompts carry incident logs from the user's company: stack traces, IPs, sometimes a leaked token. Without the rule, that can sit on a third party's server you never chose. Stated in the README, it is a selling point for anyone plugging in their company's Grafana.</p>
+      <p><i>In the code:</i> in <code>src/shared/config.ts</code>, inside <code>provider</code>, add <code>dataCollection: "deny"</code> and <code>zdr: true</code> (the SDK uses camelCase).</p>
+      <p><i>Watch out:</i> fewer providers remain; if none qualifies you get a <code>503</code>. Free endpoints tend to be the ones that store data, so test <code>openrouter/free</code> with this rule before making it the default (inference, confirm it).</p></li>
+    <li><b>Revisit <code>partition: "none"</code>.</b>
+      <p><i>What it is:</i> with the list <code>[A, B, C]</code> (A is the primary), OpenRouter's default tries A's providers first and only moves to B if A fails. With <code>partition: "none"</code>, the providers of all three models go into one queue sorted by throughput: the fastest wins, even if it is C, the weakest model.</p>
+      <p><i>Why:</i> in root-cause analysis, a better model that takes 3 s longer beats a fast one that gets the diagnosis wrong.</p>
+      <p><i>In the code:</i> replace the <code>sort</code> in <code>config.ts</code> with <code>sort: "latency"</code> (plain string, no <code>partition</code>): the primary goes first and, within it, the fastest provider wins. The tests that assert <code>partition: "none"</code> change too.</p>
+      <p><i>ADR:</i> half a page saying "I chose X, because of Y, I give up Z". Good interview material.</p></li>
+    <li><b>Log usage and cost.</b>
+      <p><i>What it is:</i> every OpenRouter response carries <code>usage</code> with input tokens, output tokens and cost. Today <code>OpenRouterChatModel.complete()</code> reads only <code>choices</code> and <code>model</code> and drops <code>usage</code>.</p>
+      <p><i>In the code:</i> log model, tokens and cost on every call.</p>
+      <p><i>Why:</i> you learn what one investigation costs (the example in section 5 comes to US$ 0.14), you spot a prompt that blew up with too many logs, and later it becomes an OpenTelemetry span attribute (<code>gen_ai.usage.input_tokens</code>) in the Grafana of the LGTM stack already in the repo. Rastrix gets observed by the same tool it investigates with.</p></li>
+    <li><b><code>require_parameters: true</code>.</b>
+      <p><i>What it is:</i> when the agent sends <code>tools</code> (e.g. querying Loki) or <code>response_format</code> with a JSON Schema, not every provider supports it. Without the flag, the request may land on a provider that <b>silently ignores the parameter</b>: the model answers in free text instead of calling the tool, and your code breaks. With the flag, only providers that support everything you sent are used.</p>
+      <p><i>When:</i> today Rastrix only sends text, so it is not needed yet. It goes in the day tools arrive.</p></li>
+    <li><b>Handle 402 and 401 on their own.</b>
+      <p><i>What it is:</i> today any SDK error becomes a <code>ChatModelError</code> with the raw message (e.g. "No auth credentials found"). The user has no idea what to do with it.</p>
+      <p><i>In the code:</i> in the <code>catch</code> of <code>#send</code>, read the error's <code>statusCode</code> (the SDK throws <code>OpenRouterError</code> with that field) and rewrite the message: 401 becomes "invalid OpenRouter key, check OPENROUTER_API_KEY"; 402 becomes "no OpenRouter credits".</p>
+      <p><i>Why:</i> these are the most common errors for someone installing an open source project for the first time, and retry fixes neither. The message must say what to do.</p></li>
+    <li><b>Timeout and cost cap.</b>
+      <p><i>Timeout:</i> if a provider hangs (no answer, no error), the request stays open and the SRE stares at a spinner. The SDK accepts <code>timeoutMs</code>: set e.g. <code>60000</code> in the <code>send</code> options, next to <code>retryCodes</code>.</p>
+      <p><i><code>max_price</code>:</i> a cap in USD per million tokens; pricier providers are dropped. With fallback, if the primary goes down, OpenRouter may move to an expensive model without you knowing, and the user pays with their own key. It is a hard filter too: if nothing fits under the cap, you get a <code>503</code>.</p></li>
+    <li><b><code>:free</code> models only in dev.</b>
+      <p><i>What it is:</i> the <code>CHAT_MODELS</code> default in <code>config.ts</code> is <code>openrouter/free</code>. The limit is 20 requests per minute, and 50 per day if the account bought fewer than 10 credits.</p>
+      <p><i>Why:</i> an agent makes several calls per investigation; 50 a day runs out after a few incidents.</p>
+      <p><i>In the README:</i> "free is for trying it out; for real use, put a paid model in <code>CHAT_MODELS</code>".</p></li>
+  </ol></div>
+<pre>// POST https://openrouter.ai/api/v1/chat/completions
+{
+  "models": ["anthropic/claude-sonnet-4.5", "openai/gpt-5-mini"],
+  "messages": [ ... ],
+  "temperature": 0.2,
+  "max_tokens": 2048,
+  "provider": {
+    "sort": "latency",              // within each model; the primary comes first
+    "data_collection": "deny",
+    "zdr": true,
+    "require_parameters": true,
+    "max_price": { "prompt": 5, "completion": 20 }   // USD per million tokens
+  }
+}
+// In the TypeScript SDK the fields are camelCase (dataCollection, requireParameters...).</pre>
+  <p>The model names above are examples; check what is available at openrouter.ai/models.</p>
+</section>
+
+<section class="purple">
+  <h2><span class="ic">T</span>Terms</h2>
+  <dl>
+    <dt>LLM gateway</dt><dd>One layer between the app and several model providers. <span class="avoid">Avoid: "OpenAI wrapper".</span></dd>
+    <dt>Provider</dt><dd>Company that hosts and serves a model (the same Llama served by several). <span class="avoid">Avoid: mixing it up with the model's creator.</span></dd>
+    <dt>Model fallback</dt><dd>Trying the next model in the <code>models</code> list when the current one fails.</dd>
+    <dt>Provider fallback</dt><dd>Trying another provider of the same model (<code>allow_fallbacks</code>).</dd>
+    <dt>BYOK</dt><dd>Bring Your Own Key: using your provider key through the gateway.</dd>
+    <dt>ZDR</dt><dd>Zero Data Retention: the provider keeps neither prompt nor response.</dd>
+    <dt>Sticky routing</dt><dd>Keeping a conversation on the same provider to reuse the prompt cache.</dd>
+  </dl>
+</section>
+<section class="amber">
+  <h2><span class="ic">I</span>In the interview</h2>
+  <p>Real interview questions on this topic. Answer out loud in English before opening the answer.</p>
+<details class="iq"><summary>Why use a gateway like OpenRouter instead of calling OpenAI directly?</summary><div>
+<p>One API and one key for many models, so switching model is config, not code. Built-in fallback across models and providers removes single points of failure. Central place for cost, limits and data policy. The cost: one more hop and one more vendor on the critical path. In Rastrix it matters because users bring their own model, and the agent must work during an outage.</p></div></details>
+<details class="iq"><summary>How do you make an LLM feature resilient when a provider goes down?</summary><div>
+<p>Layers: retries with exponential backoff and jitter for 408/429/5xx, honoring Retry-After; provider fallback for the same model; model fallback to a second model I have evaluated; a timeout per call; and a degraded mode (e.g. return the raw evidence without the summary). I never retry 400/401/402, and I log which model actually answered so quality issues can be traced.</p></div></details>
+<details class="iq"><summary>What is the difference between model fallback and provider fallback?</summary><div>
+<p>Provider fallback keeps the same model and changes who serves it: same behavior, different infra. Model fallback changes the model: different quality, price and output format, so the fallback model must pass the same evals as the primary. Teams often forget that and ship a fallback that silently degrades answers.</p></div></details>
+<details class="iq"><summary>How would you control the cost of LLM calls in production?</summary><div>
+<p>Measure first: tokens and cost per request and per feature, from the usage field. Then levers: smaller model for easy steps, routing by price, prompt caching for the stable prefix, trimming context (retrieve fewer, better chunks), capping output tokens, a hard price cap per token, and budgets or alerts per key.</p></div></details>
+<details class="iq"><summary>Same model, two providers, different answers. Why, and what do you do?</summary><div>
+<p>Providers can serve different quantizations (fp8 vs bf16), different serving versions or default parameters. For evals and debugging I pin the provider (order + allow_fallbacks false) or filter by quantization, and I record model and provider per request so I can compare.</p></div></details>
+<details class="iq"><summary>How do you protect sensitive data you send to third-party models?</summary><div>
+<p>Send less: redact secrets and PII before the prompt. Route only to providers with no data collection and zero data retention. Keep an audit of what was sent. For regulated data, consider a self-hosted model or a private endpoint. For Rastrix, logs are the risk: tokens and customer data end up in stack traces.</p></div></details>
+</section>
+<section class="teal" id="check-en">
+  <h2><span class="ic">?</span>Check</h2>
+<div class="q" data-answer="2" data-id="en-q1">
+  <p class="t">Rastrix lists models A, B, C and sets <code>sort: { by: "throughput", partition: "none" }</code>. Model C is the fastest. Which model answers first?</p>
+  <button class="opt" data-i="0">A, because it is first in the list</button>
+  <button class="opt" data-i="1">B, the middle option is the default</button>
+  <button class="opt" data-i="2">C, because partition none sorts all endpoints of all models together</button>
+  <div class="why">Without partition, endpoints are grouped by model and A goes first. With <code>partition: "none"</code> the grouping is removed and the fastest endpoint wins, whatever its model.</div>
+</div>
+<div class="q" data-answer="1" data-id="en-q2">
+  <p class="t">The agent gets HTTP 402 from OpenRouter. What should it do?</p>
+  <button class="opt" data-i="0">Retry with exponential backoff</button>
+  <button class="opt" data-i="1">Stop and tell the user the account is out of credits</button>
+  <button class="opt" data-i="2">Switch to the next model in the list</button>
+  <div class="why">402 means no credits. Retrying or switching model will fail the same way; the user has to act.</div>
+</div>
+<div class="q" data-answer="0" data-id="en-q3">
+  <p class="t">You start sending <code>response_format: json_schema</code>. Sometimes the answer is plain text. Most likely fix?</p>
+  <button class="opt" data-i="0">Set <code>provider.require_parameters: true</code></button>
+  <button class="opt" data-i="1">Raise temperature</button>
+  <button class="opt" data-i="2">Set <code>partition: "none"</code></button>
+  <div class="why">Some providers ignore parameters they don't support. <code>require_parameters</code> routes only to providers that support all of them.</div>
+</div>
+</section>
+<section class="sand src">
+  <h2><span class="ic">S</span>Sources</h2>
+<ul>
+  <li><a href="https://openrouter.ai/docs/guides/routing/provider-routing">OpenRouter: Provider routing</a> <span class="next">read next</span></li>
+  <li><a href="https://openrouter.ai/docs/guides/routing/model-fallbacks">OpenRouter: Model fallbacks</a></li>
+  <li><a href="https://openrouter.ai/docs/api_reference/errors-and-debugging">OpenRouter: Errors and debugging</a></li>
+  <li><a href="https://openrouter.ai/docs/api_reference/limits">OpenRouter: Limits (free models)</a></li>
+  <li><a href="https://openrouter.ai/docs/guides/features/zdr">OpenRouter: Zero Data Retention</a></li>
+  <li><a href="https://openrouter.ai/docs/guides/best-practices/prompt-caching">OpenRouter: Prompt caching</a></li>
+  <li><a href="https://openrouter.ai/docs/guides/best-practices/latency-and-performance">OpenRouter: Latency and performance</a></li>
+  <li><a href="https://github.com/jaugustodev/rastrix/blob/main/agent/src/infra/openrouter/openrouter-chat.model.ts">Rastrix: openrouter-chat.model.ts</a></li>
+</ul>
+</section>
+</div>
+</main>
+<script>
+(function(){
+  document.querySelectorAll('.q').forEach(function(q){
+    var right=q.getAttribute('data-answer');
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click',function(){
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        b.classList.add(b.getAttribute('data-i')===right?'right':'wrong');
+        q.querySelector('.opt[data-i="'+right+'"]').classList.add('right');
+        q.classList.add('done');
+      });
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var KEY='studyLang',nav=null,io=null;
+  function pick(){var m=/[?&]lang=(pt|en)/.exec(location.search);if(m)return m[1];try{return localStorage.getItem(KEY)||'pt'}catch(e){return 'pt'}}
+  function build(box){
+    if(nav)nav.remove();if(io)window.removeEventListener('scroll',io);
+    var secs=[].slice.call(box.querySelectorAll(':scope > section'));
+    if(secs.length<2)return;
+    nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','On this page');
+    nav.innerHTML='<b>'+(box.getAttribute('data-lang')==='pt'?'Nesta página':'On this page')+'</b>';
+    var links=secs.map(function(s,i){
+      s.id=s.id||box.getAttribute('data-lang')+'-sec-'+i;
+      var h=s.querySelector('h2'),ic=h.querySelector('.ic'),a=document.createElement('a');
+      a.href='#'+s.id;a.innerHTML='<i>'+(ic?ic.textContent:'')+'</i><span></span>';
+      a.lastChild.textContent=h.textContent.slice(ic?ic.textContent.length:0);
+      nav.appendChild(a);return a;
+    });
+    document.body.insertBefore(nav,document.body.firstChild);
+    var clickT=0;
+    links.forEach(function(a,i){a.addEventListener('click',function(){clickT=Date.now();mark(i)})});
+    function mark(i){links.forEach(function(l,j){l.classList.toggle('on',j===i)})}
+    io=function(){
+      if(Date.now()-clickT<400)return;
+      var de=document.documentElement,cur=0;
+      if(window.scrollY>8){secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=96)cur=i});
+        if(window.innerHeight+window.scrollY>=de.scrollHeight-4)cur=secs.length-1}
+      mark(cur);
+    };
+    window.addEventListener('scroll',io,{passive:true});io();
+  }
+  function set(l){
+    var boxes=[].slice.call(document.querySelectorAll('main > [data-lang]'));
+    if(!boxes.length){var secs=document.querySelectorAll('main > section');if(secs.length)build(document.querySelector('main'));return}
+    if(!boxes.some(function(b){return b.getAttribute('data-lang')===l}))l=boxes[0].getAttribute('data-lang');
+    boxes.forEach(function(b){b.hidden=b.getAttribute('data-lang')!==l});
+    document.documentElement.lang=l==='pt'?'pt-BR':'en';
+    [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    try{localStorage.setItem(KEY,l)}catch(e){}
+    build(document.querySelector('main > [data-lang="'+l+'"]'));
+  }
+  [].forEach.call(document.querySelectorAll('.langbar button'),function(b){b.addEventListener('click',function(){set(b.getAttribute('data-l'))})});
+  window.addEventListener('message',function(e){if(e.data&&e.data.studyLang)set(e.data.studyLang)});
+  if(window.self!==window.top){var lb=document.querySelector('.langbar');if(lb)lb.style.display='none'}
+  set(pick());
+})();
+</script>
+</body>
+</html>
